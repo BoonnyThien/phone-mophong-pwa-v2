@@ -484,12 +484,33 @@
       padding: 16px 20px 10px;
       border-bottom: 0.5px solid var(--border-subtle);
       background: var(--bg-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
     .sub-header h1 {
       font-size: 30px;
       font-weight: 700;
       letter-spacing: -0.4px;
       color: var(--text-main);
+    }
+    .sub-header-action {
+      border: none;
+      background: transparent;
+      color: var(--ios-blue);
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .sub-header-action:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    body.theme-android .sub-header-action {
+      color: var(--and-digit);
+      font-size: 14px;
     }
     body.theme-android .sub-header {
       border-bottom: none;
@@ -550,24 +571,68 @@
       font-size: 13px;
       color: var(--text-sub);
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .recent-sub.status-fail {
+      color: var(--ios-red);
     }
     .recent-time {
       font-size: 14px;
       color: var(--text-sub);
       margin-right: 12px;
+      white-space: nowrap;
     }
     .recent-info {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       border: 1.5px solid var(--ios-blue);
+      background: transparent;
       color: var(--ios-blue);
       font-size: 13px;
       font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
     }
+    .call-detail-rows {
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: var(--input-bg);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .call-detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-bottom: 0.5px solid var(--border-subtle);
+      font-size: 14px;
+    }
+    .call-detail-row:last-child { border-bottom: none; }
+    .call-detail-label { color: var(--text-sub); }
+    .call-detail-val { color: var(--text-main); font-weight: 500; text-align: right; word-break: break-word; }
+    .call-detail-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .call-detail-actions button {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cd-btn-call { background: var(--ios-green); color: #ffffff; }
+    .cd-btn-del { background: var(--input-bg); color: var(--ios-red); border: 1px solid var(--border-subtle) !important; }
 
     .empty-state {
       flex: 1;
@@ -1091,7 +1156,10 @@
 
     <!-- TAB: RECENTS -->
     <section class="tab-content" id="tab-recents">
-      <div class="sub-header"><h1>Gần đây</h1></div>
+      <div class="sub-header">
+        <h1>Gần đây</h1>
+        <button class="sub-header-action" id="clearRecentsBtn" type="button">Xóa</button>
+      </div>
       <div class="list-scroll" id="recentsList"></div>
     </section>
 
@@ -1225,6 +1293,22 @@
       </div>
       <input type="text" id="newContactName" placeholder="Tên liên hệ" />
       <input type="tel" id="newContactPhone" placeholder="Số điện thoại" />
+    </div>
+  </div>
+
+  <!-- ================= CALL DETAIL SHEET ================= -->
+  <div class="add-contact-sheet" id="callDetailSheet">
+    <div class="add-contact-box">
+      <div class="add-contact-top">
+        <button type="button" id="closeCallDetail">Đóng</button>
+        <strong>Chi tiết cuộc gọi</strong>
+        <span style="width:40px;"></span>
+      </div>
+      <div class="call-detail-rows" id="callDetailRows"></div>
+      <div class="call-detail-actions">
+        <button type="button" class="cd-btn-del" id="deleteCallDetailBtn">Xóa mục này</button>
+        <button type="button" class="cd-btn-call" id="redialCallDetailBtn">Gọi lại</button>
+      </div>
     </div>
   </div>
 
@@ -1994,56 +2078,225 @@
     });
 
     // ================= RECENTS & CONTACTS =================
-    function loadRecents() {
-      try { return JSON.parse(localStorage.getItem(RECENTS_KEY) || '[]'); }
-      catch { return []; }
+    const MAX_RECENTS = 100;
+    let selectedRecentIdx = -1;
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
     }
 
-    function addRecent(rawNum, displayName, missed = false) {
-      const list = loadRecents();
+    function genCallId() {
+      return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function formatFullDateTime(ts, fallbackTime = '') {
+      if (!ts) return fallbackTime || '—';
+      const d = new Date(ts);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mo = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      return `${dd}/${mo}/${yyyy} ${hh}:${mm}:${ss}`;
+    }
+
+    function formatRecentTime(ts, fallbackTime = '') {
+      if (!ts) return fallbackTime || '';
+      const d = new Date(ts);
       const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
+      const sameDay = d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate();
+      if (sameDay) {
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+      const yesterday = new Date(now);
+      yesterday.setDate(now.getDate() - 1);
+      const isYesterday = d.getFullYear() === yesterday.getFullYear() &&
+        d.getMonth() === yesterday.getMonth() &&
+        d.getDate() === yesterday.getDate();
+      if (isYesterday) return 'Hôm qua';
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatDurationText(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      if (s === 0) return '0 giây';
+      if (s < 60) return `${s} giây`;
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${m} phút ${String(rem).padStart(2, '0')} giây`;
+    }
+
+    function getStatusMeta(item) {
+      const dur = Math.max(0, Math.floor(Number(item.durationSec) || 0));
+      switch (item.status) {
+        case 'calling':
+          return { label: 'Đang gọi...', fail: false };
+        case 'answered':
+        case 'ended':
+          return { label: dur > 0 ? `Đã nghe · ${formatTimer(dur)}` : 'Đã nghe', fail: false };
+        case 'canceled':
+          return { label: 'Đã hủy', fail: false };
+        case 'rejected':
+          return { label: 'Người dùng bận', fail: true };
+        case 'no_answer':
+          return { label: 'Không có phản hồi', fail: true };
+        case 'invalid':
+          return { label: 'Cuộc gọi thất bại', fail: true };
+        default:
+          return { label: item.missed ? 'Cuộc gọi nhỡ' : '', fail: !!item.missed };
+      }
+    }
+
+    function loadRecents() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(RECENTS_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecents(list) {
+      localStorage.setItem(RECENTS_KEY, JSON.stringify(list.slice(0, MAX_RECENTS)));
+    }
+
+    function addRecent(rawNum, displayName, callId = genCallId(), ts = Date.now()) {
+      const list = loadRecents();
+      const d = new Date(ts);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const formatted = formatPhoneNumber(rawNum);
       list.unshift({
+        id: callId,
         raw: rawNum,
-        title: displayName || formatPhoneNumber(rawNum),
-        sub: displayName ? formatPhoneNumber(rawNum) : 'Việt Nam',
+        title: displayName || formatted,
+        sub: displayName ? formatted : 'Việt Nam',
+        ts,
         time: `${hh}:${mm}`,
-        missed
+        direction: 'outgoing',
+        status: 'calling',
+        durationSec: 0,
+        missed: false
       });
-      localStorage.setItem(RECENTS_KEY, JSON.stringify(list.slice(0, 30)));
+      saveRecents(list);
       renderRecents();
+      return callId;
+    }
+
+    function updateRecent(callId, patch) {
+      if (!callId) return;
+      const list = loadRecents();
+      const idx = list.findIndex(item => item.id === callId);
+      if (idx === -1) return;
+      list[idx] = { ...list[idx], ...patch };
+      saveRecents(list);
+      renderRecents();
+    }
+
+    function openCallDetail(idx) {
+      const list = loadRecents();
+      const item = list[idx];
+      if (!item) return;
+      selectedRecentIdx = idx;
+      const meta = getStatusMeta(item);
+      const rows = [
+        ['Số điện thoại', formatPhoneNumber(item.raw || '') || item.raw || '—'],
+        ['Tên hiển thị', item.title || '—'],
+        ['Loại cuộc gọi', item.direction === 'incoming' ? 'Cuộc gọi đến' : 'Cuộc gọi đi'],
+        ['Trạng thái', meta.label || 'Cuộc gọi đi'],
+        ['Thời gian', formatFullDateTime(item.ts, item.time)],
+        ['Thời lượng', item.durationSec > 0 ? `${formatTimer(item.durationSec)} (${formatDurationText(item.durationSec)})` : '0 giây']
+      ];
+      document.getElementById('callDetailRows').innerHTML = rows.map(([label, val]) => `
+        <div class="call-detail-row">
+          <span class="call-detail-label">${escapeHtml(label)}</span>
+          <span class="call-detail-val">${escapeHtml(val)}</span>
+        </div>
+      `).join('');
+      document.getElementById('callDetailSheet').classList.add('open');
     }
 
     function renderRecents() {
       const container = document.getElementById('recentsList');
+      const clearBtn = document.getElementById('clearRecentsBtn');
       const list = loadRecents();
+      if (clearBtn) clearBtn.disabled = !list.length;
       if (!list.length) {
         container.innerHTML = '<div class="empty-state">Không có cuộc gọi gần đây</div>';
         return;
       }
-      container.innerHTML = list.map(item => `
-        <div class="recent-item" data-num="${item.raw.replace(/"/g, '')}">
-          <div class="recent-icon">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M9 5v2h6.59L4 18.59 5.41 20 17 8.41V15h2V5z"/>
-            </svg>
+      container.innerHTML = list.map((item, idx) => {
+        const meta = getStatusMeta(item);
+        const isFail = !!item.missed || meta.fail;
+        const subText = meta.label ? `${item.sub || ''} · ${meta.label}` : (item.sub || 'Việt Nam');
+        const timeText = formatRecentTime(item.ts, item.time);
+        const fullTime = formatFullDateTime(item.ts, item.time);
+        const safeRaw = escapeHtml(item.raw || '');
+        return `
+          <div class="recent-item" data-num="${safeRaw}" data-idx="${idx}" title="${escapeHtml(fullTime)}">
+            <div class="recent-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M9 5v2h6.59L4 18.59 5.41 20 17 8.41V15h2V5z"/>
+              </svg>
+            </div>
+            <div class="recent-main">
+              <div class="recent-title ${isFail ? 'missed' : ''}">${escapeHtml(item.title || '')}</div>
+              <div class="recent-sub ${meta.fail ? 'status-fail' : ''}">${escapeHtml(subText)}</div>
+            </div>
+            <div class="recent-time">${escapeHtml(timeText)}</div>
+            <button class="recent-info" type="button" data-info-idx="${idx}" aria-label="Chi tiết">i</button>
           </div>
-          <div class="recent-main">
-            <div class="recent-title ${item.missed ? 'missed' : ''}">${item.title}</div>
-            <div class="recent-sub">${item.sub}</div>
-          </div>
-          <div class="recent-time">${item.time}</div>
-          <div class="recent-info">i</div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
       container.querySelectorAll('.recent-item').forEach(el => {
         el.addEventListener('click', () => {
           const n = el.getAttribute('data-num');
           if (n) startOutgoingCall(n);
         });
       });
+      container.querySelectorAll('.recent-info').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.getAttribute('data-info-idx'));
+          openCallDetail(idx);
+        });
+      });
     }
+
+    document.getElementById('clearRecentsBtn').addEventListener('click', () => {
+      if (!loadRecents().length) return;
+      if (confirm('Xóa toàn bộ lịch sử cuộc gọi gần đây?')) {
+        saveRecents([]);
+        renderRecents();
+      }
+    });
+    document.getElementById('closeCallDetail').addEventListener('click', () => {
+      document.getElementById('callDetailSheet').classList.remove('open');
+    });
+    document.getElementById('deleteCallDetailBtn').addEventListener('click', () => {
+      const list = loadRecents();
+      if (selectedRecentIdx >= 0 && selectedRecentIdx < list.length) {
+        list.splice(selectedRecentIdx, 1);
+        saveRecents(list);
+        renderRecents();
+      }
+      document.getElementById('callDetailSheet').classList.remove('open');
+    });
+    document.getElementById('redialCallDetailBtn').addEventListener('click', () => {
+      const list = loadRecents();
+      const item = list[selectedRecentIdx];
+      document.getElementById('callDetailSheet').classList.remove('open');
+      if (item && item.raw) startOutgoingCall(item.raw);
+    });
 
     function renderContacts(filter = '') {
       const container = document.getElementById('contactsList');
@@ -2057,10 +2310,10 @@
         return;
       }
       container.innerHTML = entries.map(([num, name]) => `
-        <div class="recent-item" data-num="${num.replace(/"/g, '')}">
+        <div class="recent-item" data-num="${escapeHtml(num)}">
           <div class="recent-main">
-            <div class="recent-title">${name}</div>
-            <div class="recent-sub">${formatPhoneNumber(num)}</div>
+            <div class="recent-title">${escapeHtml(name)}</div>
+            <div class="recent-sub">${escapeHtml(formatPhoneNumber(num))}</div>
           </div>
         </div>
       `).join('');
@@ -2094,6 +2347,8 @@
     let callState = 'idle'; // idle | calling | invalid | connected | ending
     let callTimerInterval = null;
     let callSeconds = 0;
+    let activeCallRecordId = null;
+    let activeCallConnectedAt = 0;
     let noAnswerTimeout = null;
     let demoAnswerTimeout = null;
     let invalidFlowTimeout = null;
@@ -2163,6 +2418,11 @@
       return `${m}:${s}`;
     }
 
+    function getLiveCallDurationSec() {
+      if (!activeCallConnectedAt) return 0;
+      return Math.max(0, Math.floor((Date.now() - activeCallConnectedAt) / 1000));
+    }
+
     function onCallAnswered() {
       if (callState !== 'calling') return;
       callState = 'connected';
@@ -2170,17 +2430,35 @@
       clearTimeout(noAnswerTimeout);
       clearTimeout(demoAnswerTimeout);
 
+      activeCallConnectedAt = Date.now();
       callSeconds = 0;
+      updateRecent(activeCallRecordId, { status: 'answered', durationSec: 0, missed: false });
       document.getElementById('callStatusText').textContent = '00:00';
       callTimerInterval = setInterval(() => {
-        callSeconds++;
+        callSeconds = getLiveCallDurationSec();
         document.getElementById('callStatusText').textContent = formatTimer(callSeconds);
-      }, 1000);
+      }, 500);
     }
 
-    function endCallUI(reasonText = 'cuộc gọi kết thúc', playBusy = false) {
+    function finalizeActiveCallLog(forcedOutcome = null, stateSnapshot = callState) {
+      if (!activeCallRecordId) return { status: 'canceled', durationSec: 0 };
+      const wasConnected = activeCallConnectedAt > 0;
+      const durationSec = wasConnected ? getLiveCallDurationSec() : 0;
+      let status = forcedOutcome;
+      if (!status || status === 'ended') {
+        if (wasConnected) status = 'answered';
+        else if (stateSnapshot === 'invalid') status = 'invalid';
+        else status = 'canceled';
+      }
+      const missed = status === 'invalid' || status === 'rejected' || status === 'no_answer';
+      updateRecent(activeCallRecordId, { status, durationSec, missed });
+      return { status, durationSec };
+    }
+
+    function endCallUI(reasonText = 'cuộc gọi kết thúc', playBusy = false, logOutcome = null) {
       if (callState === 'idle' || callState === 'ending') return;
-      const wasCalling = callState === 'calling';
+      const prevState = callState;
+      const wasCalling = prevState === 'calling';
       callState = 'ending';
 
       stopAllTones();
@@ -2189,11 +2467,21 @@
       clearTimeout(demoAnswerTimeout);
       clearTimeout(invalidFlowTimeout);
 
+      const endingCallId = activeCallRecordId;
+      const finalized = finalizeActiveCallLog(logOutcome, prevState);
+      activeCallRecordId = null;
+      activeCallConnectedAt = 0;
+
       if (playBusy) playBusyTone();
 
       try {
-        if (dataConn && dataConn.open) {
-          dataConn.send({ type: wasCalling ? 'CANCEL' : 'HANGUP' });
+        if (dataConn && dataConn.open && prevState !== 'invalid') {
+          dataConn.send({
+            type: wasCalling ? 'CANCEL' : 'HANGUP',
+            callId: endingCallId,
+            status: finalized.status,
+            durationSec: finalized.durationSec
+          });
         }
       } catch {}
 
@@ -2222,7 +2510,7 @@
     }
 
     // ================= REALISTIC INVALID NUMBER ("SAI SỐ") FLOW =================
-    async function runInvalidNumberFlow(cleanNum, formatted) {
+    async function runInvalidNumberFlow(cleanNum, formatted, callId) {
       callState = 'invalid';
 
       // Quietly notify receiver log (does NOT ring receiver!) so operator knows caller misdialed
@@ -2231,7 +2519,7 @@
         if (p && !p.destroyed) {
           const logConn = p.connect(PEER_PREFIX + sanitizeRoom(cfg.room), { reliable: true });
           logConn.on('open', () => {
-            logConn.send({ type: 'INVALID_DIAL', raw: cleanNum, formatted });
+            logConn.send({ type: 'INVALID_DIAL', callId, raw: cleanNum, formatted, ts: Date.now() });
             setTimeout(() => { try { logConn.close(); } catch {} }, 600);
           });
         }
@@ -2251,18 +2539,18 @@
           invEl.src = customInvalidAudioUrl;
           invEl.volume = isSpeaker ? 1.0 : 0.82;
           invEl.onended = () => {
-            if (callState === 'invalid') endCallUI(failLabel, true);
+            if (callState === 'invalid') endCallUI(failLabel, true, 'invalid');
           };
           invEl.onerror = () => {
             const dur = playSITTone(2);
             invalidFlowTimeout = setTimeout(() => {
-              if (callState === 'invalid') endCallUI(failLabel, false);
+              if (callState === 'invalid') endCallUI(failLabel, false, 'invalid');
             }, dur + 200);
           };
           invEl.play().catch(() => {
             const dur = playSITTone(2);
             invalidFlowTimeout = setTimeout(() => {
-              if (callState === 'invalid') endCallUI(failLabel, false);
+              if (callState === 'invalid') endCallUI(failLabel, false, 'invalid');
             }, dur + 200);
           });
           return;
@@ -2280,18 +2568,18 @@
               utter.lang = 'vi-VN';
               utter.rate = 0.96;
               utter.onend = () => {
-                if (callState === 'invalid') endCallUI(failLabel, true);
+                if (callState === 'invalid') endCallUI(failLabel, true, 'invalid');
               };
               utter.onerror = () => {
-                if (callState === 'invalid') endCallUI(failLabel, true);
+                if (callState === 'invalid') endCallUI(failLabel, true, 'invalid');
               };
               window.speechSynthesis.speak(utter);
               // Safety timeout in case mobile browser never fires onend
               invalidFlowTimeout = setTimeout(() => {
-                if (callState === 'invalid') endCallUI(failLabel, true);
+                if (callState === 'invalid') endCallUI(failLabel, true, 'invalid');
               }, 7500);
             } catch {
-              endCallUI(failLabel, true);
+              endCallUI(failLabel, true, 'invalid');
             }
           }, sitMs);
           return;
@@ -2300,7 +2588,7 @@
         // Option 3 (Default safest): Authentic ITU carrier SIT error tone (2 cycles) -> disconnect
         const dur = playSITTone(2);
         invalidFlowTimeout = setTimeout(() => {
-          if (callState === 'invalid') endCallUI(failLabel, false);
+          if (callState === 'invalid') endCallUI(failLabel, false, 'invalid');
         }, dur + 150);
       }, delay);
     }
@@ -2346,7 +2634,11 @@
       document.getElementById('callStatusText').textContent = detectIsAndroid() ? 'Đang gọi...' : 'đang gọi...';
       document.getElementById('incallDigits').textContent = '';
 
-      addRecent(cleanNum, contactName, false);
+      const callId = genCallId();
+      const callStartTs = Date.now();
+      activeCallRecordId = callId;
+      activeCallConnectedAt = 0;
+      addRecent(cleanNum, contactName, callId, callStartTs);
 
       updateStatusBarTheme(true);
       document.getElementById('callScreen').classList.add('visible');
@@ -2354,7 +2646,7 @@
       // Validate phone number BEFORE routing to Receiver
       const check = validateDialedNumber(cleanNum);
       if (!check.valid) {
-        runInvalidNumberFlow(cleanNum, formatted);
+        runInvalidNumberFlow(cleanNum, formatted, callId);
         return;
       }
 
@@ -2363,7 +2655,7 @@
 
       noAnswerTimeout = setTimeout(() => {
         if (callState === 'calling') {
-          endCallUI('không có phản hồi', true);
+          endCallUI('không có phản hồi', true, 'no_answer');
         }
       }, 32000);
 
@@ -2389,10 +2681,11 @@
           if (callState === 'calling') {
             dataConn.send({
               type: 'INCOMING',
+              callId,
               raw: cleanNum,
               formatted: formatted,
               contactName: contactName,
-              ts: Date.now()
+              ts: callStartTs
             });
           }
         });
@@ -2401,9 +2694,9 @@
           if (msg.type === 'ANSWERED') {
             onCallAnswered();
           } else if (msg.type === 'REJECTED') {
-            endCallUI('người dùng bận', true);
+            endCallUI('người dùng bận', true, 'rejected');
           } else if (msg.type === 'HANGUP') {
-            endCallUI('cuộc gọi kết thúc', false);
+            endCallUI('cuộc gọi kết thúc', false, 'ended');
           }
         });
       } catch {}
@@ -2411,7 +2704,7 @@
       try {
         const callStream = stream || createSilentStream();
         activeMediaCall = p.call(targetId, callStream, {
-          metadata: { raw: cleanNum, formatted, contactName }
+          metadata: { callId, raw: cleanNum, formatted, contactName, ts: callStartTs }
         });
         if (activeMediaCall) {
           activeMediaCall.on('stream', (remoteStream) => {
@@ -2423,7 +2716,7 @@
           });
           activeMediaCall.on('close', () => {
             if (callState === 'connected') {
-              endCallUI('cuộc gọi kết thúc', false);
+              endCallUI('cuộc gọi kết thúc', false, 'ended');
             }
           });
         }
@@ -2573,6 +2866,14 @@
     refreshInvalidAudioUrl();
 
     setTimeout(() => { initPeerIfNeeded(); }, 800);
+
+    window.addEventListener('pagehide', () => {
+      if (activeCallRecordId && (callState === 'calling' || callState === 'connected' || callState === 'invalid')) {
+        finalizeActiveCallLog(null, callState);
+        activeCallRecordId = null;
+        activeCallConnectedAt = 0;
+      }
+    });
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
