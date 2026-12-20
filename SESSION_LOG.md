@@ -61,6 +61,18 @@
 | `27685d9` | `2026-12-20T22:57:00+07:00` | `feat/device-detect-coloros-focus-lock` | `feat(ui): add device detection, ColorOS theme, and focus lock` | `index.html`, `sw.js`, `SESSION_LOG.md` | `git revert 27685d9` |
 | `fcc96b0` | `2026-12-20T22:57:30+07:00` | `feat/device-detect-coloros-focus-lock` | `docs: record checkpoint 27685d9 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert fcc96b0` |
 | `df2c501` | `2026-12-20T23:02:00+07:00` | `feat/device-detect-coloros-focus-lock` | `docs: add detailed manual test guide (40 test cases)` | `MANUAL_TEST_GUIDE.md` | `git revert df2c501` |
+| `94f7801` | `2026-12-20T23:02:30+07:00` | `feat/device-detect-coloros-focus-lock` | `docs: record commits fcc96b0 and df2c501 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert 94f7801` |
+| `245291c` | `2026-12-20T23:04:30+07:00` | `main` | `merge: feat/device-detect-coloros-focus-lock into main` | Merge commit (`index.html`, `sw.js`, `MANUAL_TEST_GUIDE.md`, `SESSION_LOG.md`) | `git revert -m 1 245291c` |
+
+## 2026-12-20T23:04:45+07:00 — Merged to `main` & Pushing for GitHub Pages
+- **Status:** `COMPLETED`
+- **Branch:** `main`
+- **Rollback Commit:** `939a2a6` (previous `origin/main` baseline)
+- **Merge Commit:** `245291c`
+- **Rollback Commands:**
+  - Revert entire merge cleanly: `git revert -m 1 245291c`
+  - Hard reset to previous `main` baseline: `git reset --hard 939a2a6`
+- **Note:** Follow-up commit immediately after `245291c` only records commits `94f7801` and `245291c` in `SESSION_LOG.md` before pushing `main` to GitHub Pages.
 
 ## 2026-12-20T23:02:30+07:00 — Manual Test Guide Added
 - **Status:** `COMPLETED` (on feature branch `feat/device-detect-coloros-focus-lock`; awaiting merge/push decision for `main`)
