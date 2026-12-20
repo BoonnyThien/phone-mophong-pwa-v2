@@ -28,3 +28,21 @@
   3. Commit checkpoint, merge to `main`, push to GitHub
   4. Deploy to Cloudflare Pages / verify HTTPS link
 
+## 2026-12-20T13:55:00+07:00 — Verification & Checkpoint Complete
+- **Status:** `COMPLETED` (code & local verification; pushing to GitHub next)
+- **Branch:** `feat/accurate-call-logs`
+- **Rollback Commit:** `f9da7f6` (`main` baseline)
+- **Checkpoint Commit:** `b5cfa4b`
+- **Rollback Commands:**
+  - Reset to original baseline: `git reset --hard f9da7f6`
+  - Revert upgrade commit only: `git revert b5cfa4b`
+- **Modified/Created Files:** `index.html`, `receiver.html`, `sw.js`, `.gitignore`, `_headers`, `SESSION_LOG.md`
+- **Verification Results:**
+  - `manifest.json` JSON parse: OK
+  - `sw.js` syntax + 6 local assets verified: OK
+  - `index.html` & `receiver.html` inline JS syntax + all `getElementById` references verified: OK
+  - Helper unit tests (`escapeHtml`, `formatTimer`, `formatDurationText`, `formatRecentTime`, `getStatusMeta`, `csvCell`): ALL PASSED
+  - `receiver.html` behavioral simulation (`INCOMING`, `answerBtn`, concurrent `INVALID_DIAL` isolation + dedup, `HANGUP` duration, `call.on('close')` missed log, HTML escape): ALL PASSED
+  - `index.html` behavioral simulation (XSS contact, answered + 15s duration + detail sheet, invalid number, rejected, canceled): ALL PASSED
+
+
