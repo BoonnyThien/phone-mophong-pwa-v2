@@ -1,8 +1,10 @@
-const CACHE_NAME = 'phone-app-v2';
+const CACHE_NAME = 'phone-app-v2.1';
 const ASSETS = [
   './',
   './index.html',
+  './receiver.html',
   './manifest.json',
+  './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];

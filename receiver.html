@@ -106,16 +106,30 @@
     .actions button { flex: 1; padding: 14px; font-size: 16px; border-radius: 12px; }
     .hidden { display: none !important; }
 
-    .log-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; color: #c9d1d9; }
+    .log-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .log-title { font-size: 14px; font-weight: 600; color: #c9d1d9; }
+    .log-actions { display: flex; gap: 6px; }
+    .log-actions button { padding: 5px 9px; font-size: 12px; border-radius: 7px; }
     .log-item {
       display: flex;
       justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
       padding: 9px 0;
       border-bottom: 1px solid #21262d;
       font-size: 14px;
     }
     .log-item:last-child { border-bottom: none; }
     .log-meta { color: #8b949e; font-size: 12px; }
+    .log-time { color: #8b949e; font-size: 12px; text-align: right; white-space: nowrap; }
+    .log-status-fail { color: #f85149; }
+    .log-status-ok { color: #3fb950; }
   </style>
 </head>
 <body>
@@ -154,7 +168,13 @@
     </div>
 
     <div class="card">
-      <div class="log-title">Lịch sử số bên kia đã bấm</div>
+      <div class="log-header">
+        <div class="log-title">Lịch sử số bên kia đã bấm</div>
+        <div class="log-actions">
+          <button class="btn-gray" id="exportLogsBtn" type="button">Xuất CSV</button>
+          <button class="btn-gray" id="clearLogsBtn" type="button">Xóa</button>
+        </div>
+      </div>
       <div id="callLog"><span class="log-meta">Chưa có cuộc gọi nào</span></div>
     </div>
   </div>
@@ -163,6 +183,8 @@
 
   <script>
     const PEER_PREFIX = 'vnsim-rx-';
+    const RX_LOGS_KEY = 'phone_sim_rx_logs_v1';
+    const MAX_RX_LOGS = 200;
     const ICE_CONFIG = {
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
@@ -186,7 +208,63 @@
     let callSecs = 0;
     let isMuted = false;
     let wakeLock = null;
-    const logs = [];
+    let currentCallMeta = null;
+    let activeCallStartedAt = 0;
+    let currentCallLogged = false;
+    const logs = loadLogs();
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
+    }
+
+    function formatTimer(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = String(Math.floor(s / 60)).padStart(2, '0');
+      const rem = String(s % 60).padStart(2, '0');
+      return `${m}:${rem}`;
+    }
+
+    function formatDateTime(ts) {
+      const d = ts ? new Date(ts) : new Date();
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mo = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      return {
+        short: `${hh}:${mm}:${ss}`,
+        date: `${dd}/${mo}`,
+        full: `${dd}/${mo}/${yyyy} ${hh}:${mm}:${ss}`
+      };
+    }
+
+    function loadLogs() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(RX_LOGS_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLogs() {
+      try {
+        localStorage.setItem(RX_LOGS_KEY, JSON.stringify(logs.slice(0, MAX_RX_LOGS)));
+      } catch {}
+    }
+
+    function csvCell(val) {
+      let s = String(val ?? '');
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    }
 
     function sanitizeRoom(r) {
       return (r || '8888').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || '8888';
@@ -240,16 +318,77 @@
       document.getElementById('statusText').textContent = text;
     }
 
-    function addLog(number, status) {
-      const now = new Date();
-      const t = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
-      logs.unshift({ number, status, time: t });
-      document.getElementById('callLog').innerHTML = logs.slice(0, 20).map(l => `
-        <div class="log-item">
-          <div><b>${l.number}</b> <span class="log-meta">(${l.status})</span></div>
-          <div class="log-meta">${l.time}</div>
-        </div>
-      `).join('');
+    function renderLogs() {
+      const container = document.getElementById('callLog');
+      if (!logs.length) {
+        container.innerHTML = '<span class="log-meta">Chưa có cuộc gọi nào</span>';
+        return;
+      }
+      container.innerHTML = logs.slice(0, 50).map(l => {
+        const dt = formatDateTime(l.ts);
+        const isFail = /sai số|nhỡ|từ chối|không phản hồi/i.test(l.status || '');
+        const isOk = /đã nghe|đã kết thúc/i.test(l.status || '') && (l.durationSec || 0) > 0;
+        const statusCls = isFail ? 'log-status-fail' : (isOk ? 'log-status-ok' : '');
+        const durText = (l.durationSec || 0) > 0 ? ` · ${formatTimer(l.durationSec)}` : '';
+        const nameText = l.contactName ? ` — ${l.contactName}` : '';
+        const displayTime = l.timeFull || `${dt.date} ${dt.short}`;
+        return `
+          <div class="log-item" title="${escapeHtml(displayTime)}">
+            <div>
+              <b>${escapeHtml(l.number)}</b><span class="log-meta">${escapeHtml(nameText)}</span>
+              <div class="log-meta ${statusCls}">${escapeHtml(l.status || '')}${escapeHtml(durText)}</div>
+            </div>
+            <div class="log-time">${escapeHtml(l.time || dt.short)}<br>${escapeHtml(l.date || dt.date)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addLog(number, status, opts = {}) {
+      const callId = opts.callId || null;
+      if (callId && logs.some(item => item.callId === callId)) {
+        return;
+      }
+      const ts = opts.ts || Date.now();
+      const dt = formatDateTime(ts);
+      const durationSec = Math.max(0, Math.floor(Number(opts.durationSec) || 0));
+      logs.unshift({
+        callId,
+        number: number || 'Không rõ số',
+        contactName: opts.contactName || '',
+        status: status || 'Không rõ',
+        durationSec,
+        ts,
+        time: dt.short,
+        date: dt.date,
+        timeFull: dt.full
+      });
+      if (logs.length > MAX_RX_LOGS) logs.length = MAX_RX_LOGS;
+      saveLogs();
+      renderLogs();
+    }
+
+    function getLiveDurationSec(overrideSec) {
+      if (typeof overrideSec === 'number' && Number.isFinite(overrideSec) && overrideSec >= 0) {
+        return Math.floor(overrideSec);
+      }
+      if (!activeCallStartedAt) return 0;
+      return Math.max(0, Math.floor((Date.now() - activeCallStartedAt) / 1000));
+    }
+
+    function logCurrentCallOnce(status, durationOverride) {
+      if (currentCallLogged) return;
+      const meta = currentCallMeta;
+      const fallbackNum = document.getElementById('dialedNum').textContent;
+      const num = (meta && (meta.formatted || meta.raw)) || (fallbackNum && fallbackNum !== '—' ? fallbackNum : '');
+      if (!num) return;
+      currentCallLogged = true;
+      addLog(num, status, {
+        callId: meta && meta.callId,
+        contactName: meta && meta.contactName,
+        ts: (meta && meta.ts) || Date.now(),
+        durationSec: activeCallStartedAt ? getLiveDurationSec(durationOverride) : 0
+      });
     }
 
     function resetCallUI() {
@@ -257,6 +396,10 @@
       clearInterval(timerInterval);
       pendingCall = null;
       activeCall = null;
+      currentDataConn = null;
+      currentCallMeta = null;
+      activeCallStartedAt = 0;
+      currentCallLogged = false;
       isMuted = false;
       document.getElementById('muteBtn').textContent = 'Tắt mic';
       document.getElementById('remoteAudio').srcObject = null;
@@ -274,10 +417,25 @@
     function showIncoming(meta) {
       const num = (meta && (meta.formatted || meta.raw)) || 'Không rõ số';
       const name = (meta && meta.contactName) || '';
+      const incomingId = meta && meta.callId ? meta.callId : null;
+      const isSameRinging = currentCallMeta &&
+        ((incomingId && currentCallMeta.callId === incomingId) ||
+          (!incomingId && currentCallMeta.formatted === num));
+      if (!isSameRinging) {
+        currentCallLogged = false;
+        activeCallStartedAt = 0;
+      }
+      currentCallMeta = {
+        callId: incomingId || (currentCallMeta && currentCallMeta.callId) || null,
+        raw: (meta && meta.raw) || num,
+        formatted: num,
+        contactName: name || (currentCallMeta && currentCallMeta.contactName) || '',
+        ts: (meta && meta.ts) || (currentCallMeta && currentCallMeta.ts) || Date.now()
+      };
       document.getElementById('callBox').className = 'call-box ringing';
       document.getElementById('callStateLabel').textContent = 'CUỘC GỌI ĐẾN — KHÁCH ĐANG BẤM SỐ:';
       document.getElementById('dialedNum').textContent = num;
-      document.getElementById('dialedName').textContent = name;
+      document.getElementById('dialedName').textContent = currentCallMeta.contactName;
       document.getElementById('callTimer').textContent = '';
       document.getElementById('dtmfLog').textContent = '';
       document.getElementById('incomingActions').classList.remove('hidden');
@@ -337,23 +495,33 @@
       });
 
       peer.on('connection', (conn) => {
-        currentDataConn = conn;
         conn.on('data', (msg) => {
           if (!msg || typeof msg !== 'object') return;
           if (msg.type === 'INCOMING') {
-            if (!activeCall) showIncoming(msg);
+            if (!activeCall) {
+              currentDataConn = conn;
+              showIncoming(msg);
+            }
           } else if (msg.type === 'CANCEL') {
-            const num = document.getElementById('dialedNum').textContent;
-            if (num && num !== '—') addLog(num, 'Cuộc gọi nhỡ');
-            resetCallUI();
+            if (conn === currentDataConn || !currentDataConn) {
+              const statusText = msg.status === 'no_answer' ? 'Không phản hồi' : 'Cuộc gọi nhỡ';
+              logCurrentCallOnce(statusText, 0);
+              resetCallUI();
+            }
           } else if (msg.type === 'HANGUP') {
-            const num = document.getElementById('dialedNum').textContent;
-            if (num && num !== '—') addLog(num, 'Đã kết thúc');
-            try { if (activeCall) activeCall.close(); } catch {}
-            resetCallUI();
+            if (conn === currentDataConn || !currentDataConn) {
+              const dur = activeCallStartedAt ? getLiveDurationSec(msg.durationSec) : (msg.durationSec || 0);
+              logCurrentCallOnce(activeCallStartedAt ? 'Đã nghe (khách cúp)' : 'Đã kết thúc', dur);
+              try { if (activeCall) activeCall.close(); } catch {}
+              resetCallUI();
+            }
           } else if (msg.type === 'INVALID_DIAL') {
             const badNum = msg.formatted || msg.raw || 'Không rõ';
-            addLog(badNum, 'Bấm sai số — tự báo lỗi');
+            addLog(badNum, 'Bấm sai số — tự báo lỗi', {
+              callId: msg.callId || null,
+              ts: msg.ts || Date.now(),
+              durationSec: 0
+            });
           } else if (msg.type === 'DTMF') {
             const el = document.getElementById('dtmfLog');
             el.textContent = 'Phím khách vừa bấm: ' + (el.textContent.replace('Phím khách vừa bấm: ', '') + msg.key);
@@ -362,10 +530,15 @@
       });
 
       peer.on('call', (call) => {
+        if (activeCall) {
+          try { call.close(); } catch {}
+          return;
+        }
         pendingCall = call;
         showIncoming(call.metadata);
         call.on('close', () => {
           if (activeCall === call || pendingCall === call) {
+            logCurrentCallOnce(activeCallStartedAt ? 'Đã nghe (ngắt kết nối)' : 'Cuộc gọi nhỡ');
             resetCallUI();
           }
         });
@@ -400,31 +573,33 @@
       document.getElementById('incomingActions').classList.add('hidden');
       document.getElementById('activeActions').classList.remove('hidden');
 
+      activeCallStartedAt = Date.now();
       callSecs = 0;
       document.getElementById('callTimer').textContent = '00:00';
       timerInterval = setInterval(() => {
-        callSecs++;
-        const m = String(Math.floor(callSecs / 60)).padStart(2, '0');
-        const s = String(callSecs % 60).padStart(2, '0');
-        document.getElementById('callTimer').textContent = `${m}:${s}`;
-      }, 1000);
+        callSecs = getLiveDurationSec();
+        document.getElementById('callTimer').textContent = formatTimer(callSecs);
+      }, 500);
     });
 
     document.getElementById('rejectBtn').addEventListener('click', () => {
-      const num = document.getElementById('dialedNum').textContent;
-      if (num && num !== '—') addLog(num, 'Đã từ chối');
+      logCurrentCallOnce('Đã từ chối', 0);
       if (currentDataConn && currentDataConn.open) {
-        currentDataConn.send({ type: 'REJECTED' });
+        currentDataConn.send({ type: 'REJECTED', callId: currentCallMeta && currentCallMeta.callId });
       }
       try { if (pendingCall) pendingCall.close(); } catch {}
       resetCallUI();
     });
 
     document.getElementById('hangupBtn').addEventListener('click', () => {
-      const num = document.getElementById('dialedNum').textContent;
-      if (num && num !== '—') addLog(num, 'Đã nghe');
+      const dur = getLiveDurationSec();
+      logCurrentCallOnce('Đã nghe', dur);
       if (currentDataConn && currentDataConn.open) {
-        currentDataConn.send({ type: 'HANGUP' });
+        currentDataConn.send({
+          type: 'HANGUP',
+          callId: currentCallMeta && currentCallMeta.callId,
+          durationSec: dur
+        });
       }
       try { if (activeCall) activeCall.close(); } catch {}
       resetCallUI();
@@ -437,6 +612,44 @@
       }
       document.getElementById('muteBtn').textContent = isMuted ? 'Bật lại mic' : 'Tắt mic';
     });
+
+    document.getElementById('clearLogsBtn').addEventListener('click', () => {
+      if (!logs.length) return;
+      if (confirm('Xóa toàn bộ lịch sử cuộc gọi đã lưu?')) {
+        logs.length = 0;
+        saveLogs();
+        renderLogs();
+      }
+    });
+
+    document.getElementById('exportLogsBtn').addEventListener('click', () => {
+      if (!logs.length) return;
+      const header = ['Thoi gian', 'So dien thoai', 'Ten danh ba', 'Trang thai', 'Thoi luong (giay)', 'Ma cuoc goi'];
+      const rows = logs.map(l => [
+        l.timeFull || formatDateTime(l.ts).full,
+        l.number || '',
+        l.contactName || '',
+        l.status || '',
+        l.durationSec || 0,
+        l.callId || ''
+      ]);
+      const csv = '\uFEFF' + [header, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `call-logs-${sanitizeRoom(document.getElementById('roomInput').value)}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    window.addEventListener('pagehide', () => {
+      if ((activeCall || pendingCall) && !currentCallLogged) {
+        logCurrentCallOnce(activeCallStartedAt ? 'Đã nghe (đóng trang)' : 'Cuộc gọi nhỡ');
+      }
+    });
+
+    renderLogs();
   </script>
 </body>
 </html>
