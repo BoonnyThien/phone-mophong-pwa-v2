@@ -58,22 +58,35 @@
 | `3b3f4a6` | `2026-12-20T20:41:29+07:00` | `main` | `feat(ui): redesign iOS 26 Liquid Glass keypad and add fullscreen mode` | `index.html`, `manifest.json`, `sw.js` | `git revert 3b3f4a6` |
 | `262c513` | `2026-12-20T21:16:18+07:00` | `main` | `fix(ios): remove white top status bar strip during active calls` | `index.html`, `sw.js` | `git revert 262c513` |
 | `939a2a6` | `2026-12-20T21:36:49+07:00` | `main` | `fix(ui): lower dialpad layout for balance and eliminate top glare on call screen` | `index.html`, `manifest.json`, `sw.js` | `git revert 939a2a6` |
+| `27685d9` | `2026-12-20T22:57:00+07:00` | `feat/device-detect-coloros-focus-lock` | `feat(ui): add device detection, ColorOS theme, and focus lock` | `index.html`, `sw.js`, `SESSION_LOG.md` | `git revert 27685d9` |
 
-## 2026-12-20T22:52:00+07:00 — Device Detection, ColorOS UI & Focus Lock
-- **Status:** `IN_PROGRESS`
+## 2026-12-20T22:57:30+07:00 — Device Detection, ColorOS UI & Focus Lock Complete
+- **Status:** `COMPLETED` (on feature branch `feat/device-detect-coloros-focus-lock`; awaiting user decision to merge/push to `main`)
 - **Branch:** `feat/device-detect-coloros-focus-lock`
 - **Rollback Commit:** `939a2a6` (`main` baseline)
-- **Goal:**
-  1. Update global agy rule (`always-progress-log/rules/AGENTS.md`) to log every commit in `SESSION_LOG.md`.
-  2. Detect the active device model/OS (`navigator.userAgentData.getHighEntropyValues` + `navigator.userAgent`) and recommend/auto-select matching skin (`OPPO`/`OnePlus`/`realme` -> `ColorOS`, `iPhone`/`iPad` -> `iOS`, other `Android` -> `Google Phone`).
-  3. Build authentic OPPO ColorOS Phone UI (`Cuộc gọi` + floating dialpad sheet, active call warm-brown 3x3 glass screen, full-screen detail view, ColorOS status bar) matching `Templet/` reference screenshots.
-  4. Lock/hide distracting elements and floating overlays (hide floating `Toàn màn hình` pill by default, remove native `confirm()` popups & browser `title` tooltips, block drag/pinch-zoom/text selection/accidental mid-call overlays & corner trigger, close stray sheets on call start, require triple-tap status bar to exit fullscreen).
-  5. Bump `sw.js` cache version, verify JS syntax & behavioral flows, commit cleanly, and log every commit hash in `SESSION_LOG.md`.
-- **Modified/Created Files:** `SESSION_LOG.md`, `~/.gemini/config/plugins/always-progress-log/rules/AGENTS.md` (done)
-- **Remaining Steps:**
-  1. Implement device detection, ColorOS UI, and focus lock in `index.html`
-  2. Bump `sw.js` cache version to `phone-app-v2.5`
-  3. Verify syntax, device detection logic, ColorOS UI states, and focus-lock behavior
-  4. Commit changes on `feat/device-detect-coloros-focus-lock` and record exact commit hashes in `SESSION_LOG.md`
+- **Checkpoint Commit:** `27685d9`
+- **Rollback Commands:**
+  - Reset feature branch to `main` baseline: `git reset --hard 939a2a6`
+  - Revert feature commit only: `git revert 27685d9`
+- **Modified/Created Files:** `index.html`, `sw.js`, `SESSION_LOG.md`, `~/.gemini/config/plugins/always-progress-log/rules/AGENTS.md`
+- **Changes:**
+  - **Device detection & recommendation (`index.html`):** Added synchronous `detectDeviceProfile()` + async `navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion'])` (`refreshHighEntropyDevice()`) with UA-matched `localStorage` caching (`phone_sim_device_cache_v1`). Default `cfg.theme` is now `'auto'` (`OPPO`/`OnePlus`/`realme` → `coloros`, `iPhone`/`iPad` → `ios`, other `Android` → `android`). Supports `CPHxxxx` and China OPPO codes (`PEEM00`, `PJT110`, etc.). Added detected device card inside `*#00#` showing match status, mismatch warning if manually set to wrong OS skin, and one-tap **Áp dụng đề xuất** button.
+  - **OPPO ColorOS UI (`index.html`):** Built `body.theme-coloros` (light & dark tokens) matching `Templet/` reference screenshots:
+    - `Cuộc gọi` header with `Tất cả | Bị nhỡ` segmented toggle, live call log rows with `VoLTE`/`HD`/recording badges + `(i)` button, collapsible floating dialpad sheet with Vietnamese T9 labels (`AĂÂBC`, `DĐEÊF`, `MNOÔƠ`, `TUƯV`) and voicemail icon on `1`, green circular call button, and 2-tab bottom nav (`Cuộc gọi`, `Danh bạ`).
+    - Warm bronze-brown active call screen with 3×3 translucent glass button grid (`Sẵn sàng ghi`, `Giữ máy`, `Thêm cuộc gọi`, `Tắt tiếng`, `Cuộc gọi video`, AI `Tóm tắt` ring, `Loa`, red `Kết thúc`, `Bàn phím quay số`).
+    - Full-screen ColorOS Call Detail view with avatar, `Gọi`/`Nhắn tin`/`Video` cards, `Nhật ký cuộc gọi` history card with `VoLTE`/`HD` badges, and `Xóa mục này`.
+    - Clean ColorOS fullscreen status bar (`VoLTE`, WiFi, signal, pill battery).
+  - **Focus Lock & Anti-Distraction (`index.html`):** Added `focusLock: true` and `showFsFloatBtn: false` defaults. Hidden floating `Toàn màn hình` pill by default (toggleable inside `*#00#`). Removed browser `title="..."` tooltips and native `confirm()` popup (replaced with in-app `#confirmClearSheet` when unlocked, plus clear button inside `*#00#`). Blocked `dragstart`, `gesturechange`/`gestureend`, `selectstart` outside inputs, multi-touch pinch zoom, and `Ctrl/Cmd` zoom shortcuts. Locked tab switching and secret corner trigger during active calls, extended secret corner hold to 4s, required triple-tap on status bar to exit fullscreen when locked, and auto-closed all floating sheets when starting a call.
+  - **Service Worker (`sw.js`):** Bumped `CACHE_NAME` from `phone-app-v2.4` to `phone-app-v2.5`.
+  - **Global Agy Rule (`~/.gemini/config/plugins/always-progress-log/rules/AGENTS.md`):** Updated rule to mandate logging **every commit** in `SESSION_LOG.md` (with backfill of prior unlogged commits, exact SHA, message, files, verification, and rollback command).
+- **Note:** Follow-up commit immediately after `27685d9` only updates this `SESSION_LOG.md` entry with checkpoint hash `27685d9` (a commit cannot embed its own SHA). Untracked `Templet/` reference screenshots were intentionally left untouched and uncommitted.
+- **Verification Results:**
+  - `manifest.json` JSON parse & `sw.js` syntax + `phone-app-v2.5` + 7 local assets verified: OK
+  - `index.html` CSS brace balance & inline JS syntax (`vm.Script`) + `receiver.html` inline JS syntax: OK
+  - `index.html` DOM ID audit: 182 `getElementById` refs matched across 118 unique IDs, 0 duplicates: OK
+  - Anti-distraction check: 0 native `confirm`/`alert`/`prompt` calls, 0 `title="..."` tooltip attrs, `focusLock: true`, `showFsFloatBtn: false`, `theme: 'auto'`: OK
+  - `detectDeviceProfile()` unit tests: 16/16 PASSED (iPhone, iPadOS, OPPO HeyTap UA, OPPO Chrome frozen UA + Client Hint `CPH2607`, OPPO China `PJT110`/`PEEM00`, OPPO Reno, OnePlus, realme, Samsung, Xiaomi, vivo, Pixel, frozen Android, Desktop, ColorOS WebView)
+  - Behavioral simulations: OPPO auto-ColorOS + XSS escape + ColorOS detail sheet, mismatch warning on OPPO with `theme: 'ios'`, iPhone auto-iOS, focus-lock defaults: ALL PASSED
+  - Re-check after sentence-casing ColorOS call status strings: `OK: index.html JS syntax valid`
 
 
