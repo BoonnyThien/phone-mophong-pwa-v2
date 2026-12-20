@@ -60,6 +60,29 @@
       --and-tab-bg: #f3f6fc;
       --and-tab-pill: #c2e7ff;
       --and-tab-pill-text: #001d35;
+
+      /* Light theme (OPPO ColorOS) */
+      --cos-bg: #f7f8fa;
+      --cos-sheet: #ffffff;
+      --cos-detail-bg: #f4f5f7;
+      --cos-card: #ffffff;
+      --cos-text: #111214;
+      --cos-sub: #74777d;
+      --cos-muted: #aeb2ba;
+      --cos-pill-bg: #eaedf0;
+      --cos-pill-active: #ffffff;
+      --cos-badge-bg: #f2f3f5;
+      --cos-badge-border: #dcdfe4;
+      --cos-badge-text: #9498a1;
+      --cos-divider: #eceef2;
+      --cos-grab: #d4d7dc;
+      --cos-green: #19b842;
+      --cos-green-grad: linear-gradient(180deg, #2bd453 0%, #14b838 100%);
+      --cos-green-shadow: 0 6px 18px rgba(25, 184, 66, 0.28);
+      --cos-red: #e53935;
+      --cos-key-active: rgba(0, 0, 0, 0.065);
+      --cos-sheet-shadow: 0 -8px 28px rgba(0, 0, 0, 0.055), 0 -1px 3px rgba(0, 0, 0, 0.025);
+      --cos-avatar-bg: #cfd2d8;
     }
 
     body.dark-mode {
@@ -102,6 +125,27 @@
       --and-tab-bg: #1b1e24;
       --and-tab-pill: #004a77;
       --and-tab-pill-text: #c2e7ff;
+
+      /* Dark theme (OPPO ColorOS) */
+      --cos-bg: #0f1012;
+      --cos-sheet: #1a1b1f;
+      --cos-detail-bg: #0f1012;
+      --cos-card: #1d1f24;
+      --cos-text: #f3f4f6;
+      --cos-sub: #9a9ea7;
+      --cos-muted: #6c707a;
+      --cos-pill-bg: #25272d;
+      --cos-pill-active: #3b3e47;
+      --cos-badge-bg: #24262c;
+      --cos-badge-border: #3a3d46;
+      --cos-badge-text: #9a9ea7;
+      --cos-divider: #262830;
+      --cos-grab: #484c56;
+      --cos-green: #22c55e;
+      --cos-red: #ef4444;
+      --cos-key-active: rgba(255, 255, 255, 0.085);
+      --cos-sheet-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+      --cos-avatar-bg: #353841;
     }
 
     * {
@@ -149,10 +193,24 @@
       background-color: #141922 !important;
     }
 
+    html.in-call.in-call-coloros,
+    body.theme-coloros.in-call,
+    body.theme-coloros.in-call .app-shell {
+      color-scheme: dark;
+      background: #4b3d28 !important;
+      background-color: #4b3d28 !important;
+    }
+
     body.theme-android {
       font-family: "Google Sans", "Roboto", -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--and-bg);
       color: var(--and-text);
+    }
+
+    body.theme-coloros {
+      font-family: "OPPOSans", "Roboto", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--cos-bg);
+      color: var(--cos-text);
     }
 
     /* ================= MAIN APP SHELL ================= */
@@ -175,6 +233,13 @@
       background: var(--and-bg);
       padding-bottom: var(--safe-bottom);
     }
+    body.theme-coloros .app-shell {
+      background: var(--cos-bg);
+      padding-bottom: 0;
+    }
+    body.theme-coloros.is-fullscreen.show-fs-statusbar .app-shell {
+      padding-top: max(var(--safe-top), 38px);
+    }
 
     /* ================= FULLSCREEN SIMULATED iOS STATUS BAR ================= */
     .ios-status-bar {
@@ -195,8 +260,68 @@
     body.is-fullscreen.show-fs-statusbar .ios-status-bar {
       display: flex;
     }
+    body.theme-coloros.is-fullscreen.show-fs-statusbar .ios-status-bar {
+      height: 38px;
+      padding: 8px 18px 0 20px;
+      color: var(--cos-text);
+    }
+    body.theme-coloros.in-call .ios-status-bar,
     body.in-call .ios-status-bar {
       color: #ffffff;
+    }
+    .cos-status-right {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    body.theme-coloros .ios-status-right { display: none; }
+    body.theme-coloros .cos-status-right { display: flex; }
+    .cos-volte-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 7px;
+      font-weight: 800;
+      line-height: 0.92;
+      letter-spacing: -0.2px;
+      opacity: 0.92;
+    }
+    .cos-battery-pill {
+      min-width: 24px;
+      height: 12.5px;
+      padding: 0 3px;
+      border-radius: 3.5px;
+      background: currentColor;
+      color: var(--cos-bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.2px;
+      position: relative;
+    }
+    body.theme-coloros.in-call .cos-battery-pill {
+      background: rgba(255, 255, 255, 0.9);
+      color: #2b2419;
+    }
+    .cos-battery-pill.level-low {
+      background: #e53935;
+      color: #ffffff !important;
+    }
+    .cos-battery-pill.level-charging {
+      background: #22c55e;
+      color: #05230d !important;
+    }
+    .cos-battery-cap {
+      width: 1.5px;
+      height: 5px;
+      border-radius: 0 1.5px 1.5px 0;
+      background: currentColor;
+      opacity: 0.5;
+      margin-left: -4px;
     }
     .ios-status-time {
       font-size: 16px;
@@ -277,7 +402,7 @@
       opacity: 0.45;
     }
 
-    /* ================= FLOATING FULLSCREEN ENTRY BUTTON (HIDDEN IN FULLSCREEN/PWA) ================= */
+    /* ================= FLOATING FULLSCREEN ENTRY BUTTON (LOCKED/HIDDEN BY DEFAULT) ================= */
     .fs-entry-btn {
       position: fixed;
       top: calc(var(--safe-top) + 12px);
@@ -292,7 +417,7 @@
       -webkit-backdrop-filter: blur(18px) saturate(160%);
       box-shadow: var(--fs-pill-shadow);
       color: var(--text-main);
-      display: inline-flex;
+      display: none;
       align-items: center;
       gap: 6px;
       font-size: 12.5px;
@@ -300,6 +425,9 @@
       letter-spacing: -0.1px;
       cursor: pointer;
       transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+    body.show-fs-float .fs-entry-btn {
+      display: inline-flex;
     }
     .fs-entry-btn:active {
       transform: scale(0.95);
@@ -309,6 +437,19 @@
     body.is-immersive .fs-entry-btn,
     body.in-call .fs-entry-btn {
       display: none !important;
+    }
+    body.in-call .tab-bar-wrap,
+    body.in-call .secret-corner {
+      pointer-events: none !important;
+    }
+    body.focus-locked .ios-keypad-view,
+    body.focus-locked .android-keypad-view,
+    body.focus-locked .cos-dialpad-sheet,
+    body.focus-locked .call-screen {
+      touch-action: none;
+    }
+    body.focus-locked #clearRecentsBtn {
+      display: none;
     }
 
     /* Invisible secret trigger zone (long press 3s top-left) */
@@ -585,6 +726,587 @@
     body.theme-android .ios-keypad-view { display: none; }
     body.theme-android .android-keypad-view { display: flex; }
 
+    /* ================= DIALPAD + RECENTS (OPPO ColorOS) ================= */
+    .coloros-keypad-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      background: var(--cos-bg);
+      color: var(--cos-text);
+      overflow: hidden;
+      position: relative;
+    }
+    body.theme-coloros .ios-keypad-view { display: none; }
+    body.theme-coloros .android-keypad-view { display: none; }
+    body.theme-coloros .coloros-keypad-view { display: flex; }
+
+    .cos-top-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .cos-top-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 10px 18px 2px;
+      flex-shrink: 0;
+    }
+    .cos-seg {
+      grid-column: 2;
+      display: inline-flex;
+      align-items: center;
+      background: var(--cos-pill-bg);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .cos-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--cos-sub);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 6px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .cos-seg-btn.active {
+      background: var(--cos-pill-active);
+      color: var(--cos-text);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    .cos-top-icons {
+      grid-column: 3;
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--cos-text);
+    }
+    .cos-icon-btn {
+      border: none;
+      background: transparent;
+      color: inherit;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .cos-page-title {
+      font-size: 31px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--cos-text);
+      padding: 4px 20px 10px;
+      flex-shrink: 0;
+    }
+    .cos-recents-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      padding: 0 0 18px;
+    }
+    .cos-recent-item {
+      display: flex;
+      align-items: center;
+      padding: 11px 18px 11px 16px;
+      gap: 10px;
+      cursor: pointer;
+      transition: background-color 0.1s ease;
+    }
+    .cos-recent-item:active {
+      background: var(--cos-key-active);
+    }
+    .cos-recent-arrow {
+      width: 18px;
+      align-self: flex-start;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cos-muted);
+      flex-shrink: 0;
+    }
+    .cos-recent-arrow.missed {
+      color: var(--cos-red);
+    }
+    .cos-recent-main {
+      flex: 1;
+      min-width: 0;
+    }
+    .cos-recent-title {
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: 0.1px;
+      color: var(--cos-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.28;
+    }
+    .cos-recent-title.missed {
+      color: var(--cos-red);
+    }
+    .cos-recent-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 4px;
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: var(--cos-sub);
+      overflow: hidden;
+    }
+    .cos-recent-meta span.meta-txt {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cos-recent-meta.fail span.meta-txt {
+      color: var(--cos-red);
+    }
+    .cos-micro-volte {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 6.5px;
+      font-weight: 800;
+      line-height: 0.9;
+      color: var(--cos-badge-text);
+      flex-shrink: 0;
+      letter-spacing: -0.2px;
+      margin-right: 1px;
+    }
+    .cos-micro-hd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 3px;
+      border-radius: 3px;
+      background: var(--cos-badge-border);
+      color: var(--cos-sheet);
+      font-size: 7.5px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.1px;
+      flex-shrink: 0;
+    }
+    body.dark-mode.theme-coloros .cos-micro-hd {
+      color: #0f1012;
+    }
+    .cos-micro-rec {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 3px;
+      border-radius: 3px;
+      background: var(--cos-badge-border);
+      color: var(--cos-sheet);
+      flex-shrink: 0;
+      height: 12px;
+    }
+    body.dark-mode.theme-coloros .cos-micro-rec {
+      color: #0f1012;
+    }
+    .cos-recent-time {
+      font-size: 13px;
+      color: var(--cos-sub);
+      white-space: nowrap;
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+    .cos-recent-info {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.35px solid var(--cos-text);
+      background: transparent;
+      color: var(--cos-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      opacity: 0.78;
+    }
+    .cos-empty-recents {
+      padding: 36px 24px;
+      text-align: center;
+      color: var(--cos-sub);
+      font-size: 14.5px;
+    }
+
+    /* Floating ColorOS Dialpad Sheet */
+    .cos-dialpad-sheet {
+      flex-shrink: 0;
+      background: var(--cos-sheet);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      box-shadow: var(--cos-sheet-shadow);
+      padding: 8px 18px 10px;
+      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.16s ease;
+      will-change: transform;
+    }
+    .cos-dialpad-sheet.collapsed {
+      display: none;
+    }
+    .cos-sheet-handle-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      padding: 2px 0 10px;
+      cursor: pointer;
+    }
+    .cos-sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--cos-grab);
+    }
+    .cos-number-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 8px 10px;
+    }
+    .cos-number-wrap.visible {
+      display: flex;
+    }
+    .cos-number-display {
+      width: 100%;
+      text-align: center;
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: var(--cos-text);
+      white-space: nowrap;
+      overflow: hidden;
+      min-height: 38px;
+      line-height: 1.15;
+    }
+    .cos-add-contact-link {
+      margin-top: 2px;
+      border: none;
+      background: transparent;
+      color: var(--cos-green);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 8px;
+    }
+    .cos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px 10px;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+    .cos-key {
+      height: 60px;
+      border-radius: 16px;
+      border: none;
+      background: transparent;
+      color: var(--cos-text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.08s ease, transform 0.08s ease;
+      padding: 0;
+    }
+    @media (max-height: 700px) {
+      .cos-key { height: 52px; }
+    }
+    @media (max-height: 620px) {
+      .cos-key { height: 46px; }
+    }
+    .cos-key:active, .cos-key.pressed {
+      background: var(--cos-key-active);
+      transform: scale(0.96);
+    }
+    .cos-key .digit {
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.02;
+      color: var(--cos-text);
+    }
+    .cos-key .digit.star {
+      font-size: 30px;
+      line-height: 0.9;
+      margin-top: 4px;
+    }
+    .cos-key .letters {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      color: var(--cos-sub);
+      margin-top: 2px;
+      min-height: 13px;
+      line-height: 1.1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cos-key .letters.sym {
+      font-size: 12px;
+      margin-top: 0;
+    }
+    .cos-action-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      max-width: 340px;
+      margin: 10px auto 4px;
+      padding: 0 10px;
+    }
+    .cos-collapse-btn {
+      justify-self: center;
+      width: 48px;
+      height: 48px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--cos-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .cos-collapse-btn:active {
+      background: var(--cos-key-active);
+    }
+    .cos-call-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: none;
+      background: var(--cos-green-grad);
+      box-shadow: var(--cos-green-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.08s ease;
+    }
+    .cos-call-btn:active {
+      transform: scale(0.95);
+      filter: brightness(0.94);
+    }
+    .cos-backspace-btn {
+      justify-self: center;
+      width: 48px;
+      height: 48px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--cos-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.12s ease, background-color 0.1s ease;
+    }
+    .cos-backspace-btn.has-digits {
+      color: var(--cos-sub);
+    }
+    .cos-backspace-btn:active {
+      background: var(--cos-key-active);
+    }
+
+    /* Show FAB only when dialpad sheet is manually collapsed */
+    .cos-dialpad-fab {
+      display: none;
+      position: absolute;
+      right: 20px;
+      bottom: 18px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: none;
+      background: var(--cos-green-grad);
+      box-shadow: var(--cos-green-shadow);
+      color: #ffffff;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 20;
+    }
+    body.theme-coloros .cos-dialpad-sheet.collapsed ~ .cos-dialpad-fab {
+      display: flex;
+    }
+
+    /* ColorOS Call Detail full-screen view (Screenshot 3) */
+    .cos-detail-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: var(--cos-detail-bg);
+      color: var(--cos-text);
+      display: none;
+      flex-direction: column;
+      padding: calc(var(--safe-top) + 6px) 16px calc(var(--safe-bottom) + 18px);
+      overflow-y: auto;
+    }
+    body.theme-coloros.is-fullscreen.show-fs-statusbar .cos-detail-screen {
+      padding-top: max(calc(var(--safe-top) + 6px), 44px);
+    }
+    body.theme-coloros .cos-detail-screen.open {
+      display: flex;
+    }
+    .cos-detail-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 44px;
+      margin-bottom: 10px;
+    }
+    .cos-detail-right-icons {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cos-detail-avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: var(--cos-avatar-bg);
+      margin: 6px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .cos-detail-number {
+      text-align: center;
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: var(--cos-text);
+      word-break: break-word;
+    }
+    .cos-detail-loc {
+      text-align: center;
+      font-size: 14px;
+      color: var(--cos-sub);
+      margin-top: 4px;
+      margin-bottom: 22px;
+    }
+    .cos-detail-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .cos-detail-action-card {
+      border: none;
+      background: var(--cos-card);
+      color: var(--cos-text);
+      border-radius: 14px;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .cos-detail-action-card:active {
+      opacity: 0.72;
+    }
+    .cos-detail-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 10px;
+    }
+    .cos-detail-section-head span {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--cos-sub);
+    }
+    .cos-detail-section-head button {
+      border: none;
+      background: transparent;
+      color: var(--cos-green);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cos-detail-log-card {
+      background: var(--cos-card);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cos-detail-log-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+    .cos-detail-log-date {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--cos-text);
+      line-height: 1.25;
+    }
+    .cos-detail-log-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--cos-sub);
+    }
+    .cos-detail-play {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--cos-badge-bg);
+      color: var(--cos-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      opacity: 0.7;
+    }
+    .cos-detail-del-btn {
+      margin-top: 22px;
+      align-self: center;
+      border: none;
+      background: transparent;
+      color: var(--cos-red);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .cos-detail-del-btn:active {
+      background: rgba(229, 57, 53, 0.1);
+    }
+
     .and-top-search {
       margin: 10px 16px auto;
       height: 48px;
@@ -752,6 +1474,37 @@
       font-size: 22px;
       font-weight: 500;
       color: var(--and-text);
+    }
+    body.theme-coloros .sub-header {
+      border-bottom: none;
+      background: var(--cos-bg);
+      padding: 14px 20px 8px;
+    }
+    body.theme-coloros .sub-header h1 {
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--cos-text);
+    }
+    body.theme-coloros #tab-contacts {
+      background: var(--cos-bg);
+    }
+    body.theme-coloros .contact-search {
+      background: var(--cos-pill-bg);
+      color: var(--cos-text);
+      border-radius: 999px;
+      padding: 10px 16px;
+    }
+    body.theme-coloros #contactsList .recent-item {
+      border-bottom: none;
+      padding: 11px 20px;
+    }
+    body.theme-coloros #contactsList .recent-title {
+      color: var(--cos-text);
+      font-weight: 600;
+      font-size: 16px;
+    }
+    body.theme-coloros #contactsList .recent-sub {
+      color: var(--cos-sub);
     }
 
     .list-scroll {
@@ -1009,6 +1762,54 @@
       display: none;
     }
 
+    /* ColorOS Bottom Navigation Bar (2 tabs: Cuộc gọi, Danh bạ) */
+    body.theme-coloros .tab-bar-wrap {
+      padding: 0;
+      display: block;
+      background: var(--cos-sheet);
+    }
+    body.theme-coloros .tab-bar {
+      height: calc(58px + var(--safe-bottom));
+      padding: 4px 12px var(--safe-bottom);
+      max-width: none;
+      border-radius: 0;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: var(--cos-sheet);
+      border: none;
+      border-top: 0.5px solid var(--cos-divider);
+      justify-content: space-around;
+      gap: 0;
+    }
+    body.theme-coloros .tab-btn {
+      border-radius: 0;
+      background: transparent !important;
+      box-shadow: none !important;
+      color: var(--cos-sub);
+      gap: 2px;
+    }
+    body.theme-coloros .tab-btn.active {
+      color: var(--cos-text);
+    }
+    body.theme-coloros .tab-btn span {
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+    body.theme-coloros .tab-btn.active span {
+      font-weight: 600;
+    }
+    body.theme-coloros .tab-btn[data-tab="favorites"],
+    body.theme-coloros .tab-btn[data-tab="recents"],
+    body.theme-coloros .tab-btn[data-tab="voicemail"] {
+      display: none;
+    }
+    .icon-cos, .label-cos { display: none; }
+    body.theme-coloros .icon-default,
+    body.theme-coloros .label-default { display: none; }
+    body.theme-coloros .icon-cos { display: flex; }
+    body.theme-coloros .label-cos { display: inline; }
+
     /* ================= ADD CONTACT MINI SHEET ================= */
     .add-contact-sheet {
       position: fixed;
@@ -1094,6 +1895,9 @@
     body.theme-android .call-screen::before {
       background: #141922;
     }
+    body.theme-coloros .call-screen::before {
+      background: #4b3d28;
+    }
     .call-screen.visible {
       display: flex;
       opacity: 1;
@@ -1159,6 +1963,128 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+    }
+
+    /* ColorOS Active Call Screen (Screenshot 1) */
+    body.theme-coloros .call-screen {
+      background-color: #3d3120;
+      background-image:
+        radial-gradient(ellipse 90% 52% at 28% 76%, rgba(164, 126, 78, 0.3), transparent 68%),
+        radial-gradient(ellipse 75% 48% at 88% 66%, rgba(126, 102, 68, 0.24), transparent 65%),
+        linear-gradient(180deg, #4b3d28 0%, #3d3221 40%, #2c251a 78%, #201c15 100%);
+      padding: calc(var(--safe-top) + 64px) 22px calc(var(--safe-bottom) + 46px);
+    }
+    body.theme-coloros .call-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 8px;
+    }
+    body.theme-coloros .call-callee-name {
+      order: 1;
+      font-size: 28px;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.2;
+      min-height: 30px;
+    }
+    body.theme-coloros .call-callee-sub {
+      order: 2;
+      font-size: 16.5px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 4px;
+    }
+    body.theme-coloros .call-status-top {
+      order: 3;
+      font-size: 19px;
+      font-weight: 600;
+      color: #ffffff;
+      margin-top: 18px;
+      margin-bottom: 0;
+    }
+    body.theme-coloros .call-controls-wrap {
+      max-width: 344px;
+    }
+    .cos-call-grid {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px 10px;
+      justify-items: center;
+      align-items: start;
+    }
+    body.theme-coloros .ios-call-grid { display: none; }
+    body.theme-coloros .and-call-controls { display: none; }
+    body.theme-coloros .cos-call-grid { display: grid; }
+    .cos-ctrl-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+    }
+    .cos-circle-btn {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.24), 0 6px 18px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
+      --cos-rec-bg: #3d3221;
+    }
+    @media (max-height: 700px) {
+      .cos-circle-btn { width: 62px; height: 62px; }
+    }
+    .cos-circle-btn:active { transform: scale(0.94); }
+    .cos-circle-btn.active {
+      background: #ffffff;
+      color: #141414;
+      border-color: #ffffff;
+      --cos-rec-bg: #ffffff;
+    }
+    .cos-circle-btn.dimmed {
+      color: rgba(255, 255, 255, 0.42);
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .cos-circle-btn.ai-ring {
+      position: relative;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.8px solid transparent;
+      background-image:
+        linear-gradient(rgba(82, 72, 60, 0.65), rgba(62, 54, 44, 0.72)),
+        conic-gradient(from 190deg, #ff7eb3, #ffd86f, #5de4c7, #6fa8ff, #c58cff, #ff7eb3);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      box-shadow: 0 0 18px rgba(130, 195, 255, 0.25);
+    }
+    .cos-circle-btn.end-btn {
+      background: #e53935;
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 8px 20px rgba(229, 57, 53, 0.34);
+      color: #ffffff;
+    }
+    body.theme-coloros .incall-keypad .end-btn {
+      background: #e53935;
+    }
+    .cos-ctrl-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.96);
+      text-align: center;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .cos-ctrl-item.dimmed .cos-ctrl-label {
+      color: rgba(255, 255, 255, 0.56);
     }
 
     .call-controls-wrap {
@@ -1489,13 +2415,60 @@
       min-height: 16px;
       line-height: 1.4;
     }
+    .s-device-box {
+      background: #172033;
+      border: 1px solid #2c436e;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .s-device-box.mismatch {
+      background: #2b2113;
+      border-color: #a16207;
+    }
+    .s-device-box.matched {
+      background: #10241b;
+      border-color: #166534;
+    }
+    .s-device-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #d7e3fc;
+      margin-bottom: 4px;
+    }
+    .s-device-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+      white-space: nowrap;
+    }
+    .s-device-box.matched .s-device-badge {
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+    }
+    .s-device-box.mismatch .s-device-badge {
+      background: rgba(245, 158, 11, 0.24);
+      color: #fcd34d;
+    }
+    .s-device-note {
+      font-size: 11.5px;
+      color: #b4c0d4;
+      line-height: 1.4;
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body>
   <div class="secret-corner" id="secretCorner"></div>
 
-  <!-- Realistic iOS Status Bar (shown automatically in Fullscreen mode when OS status bar is hidden) -->
-  <div class="ios-status-bar" id="iosStatusBar" title="Chạm đúp để thoát Toàn màn hình">
+  <!-- Realistic Simulated Status Bar (shown automatically in Fullscreen mode when OS status bar is hidden) -->
+  <div class="ios-status-bar" id="iosStatusBar">
     <span class="ios-status-time" id="statusTime">19:59</span>
     <div class="ios-status-right">
       <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true">
@@ -1516,6 +2489,22 @@
         </div>
         <div class="ios-battery-cap"></div>
       </div>
+    </div>
+    <div class="cos-status-right" aria-hidden="true">
+      <svg width="14" height="12" viewBox="0 0 16 12" fill="none">
+        <path d="M8 9.2a1.3 1.3 0 110 2.6 1.3 1.3 0 010-2.6z" fill="currentColor"/>
+        <path d="M4.9 7.5a4.4 4.4 0 016.2 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M2.2 4.8a8.1 8.1 0 0111.6 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <span class="cos-volte-badge"><span>Vo</span><span>LTE</span></span>
+      <svg width="14" height="11" viewBox="0 0 15 12" fill="currentColor">
+        <rect x="0.5" y="7.5" width="2.2" height="4" rx="0.6"/>
+        <rect x="4.2" y="5.5" width="2.2" height="6" rx="0.6"/>
+        <rect x="7.9" y="3.2" width="2.2" height="8.3" rx="0.6"/>
+        <rect x="11.6" y="1" width="2.2" height="10.5" rx="0.6" opacity="0.35"/>
+      </svg>
+      <span class="cos-battery-pill" id="cosBatteryPill">70</span>
+      <span class="cos-battery-cap"></span>
     </div>
   </div>
 
@@ -1607,6 +2596,76 @@
           </div>
         </div>
       </div>
+
+      <!-- OPPO ColorOS Recents + Collapsible Floating Dialpad Sheet -->
+      <div class="coloros-keypad-view">
+        <div class="cos-top-area">
+          <div class="cos-top-bar">
+            <div class="cos-seg" role="tablist" aria-label="Bộ lọc cuộc gọi">
+              <button class="cos-seg-btn active" id="cosFilterAll" type="button">Tất cả</button>
+              <button class="cos-seg-btn" id="cosFilterMissed" type="button">Bị nhỡ</button>
+            </div>
+            <div class="cos-top-icons" aria-hidden="true">
+              <button class="cos-icon-btn" type="button" tabindex="-1">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                  <circle cx="11" cy="11" r="7"/>
+                  <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+                </svg>
+              </button>
+              <button class="cos-icon-btn" type="button" tabindex="-1">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="12" cy="5.5" r="1.65"/>
+                  <circle cx="12" cy="12" r="1.65"/>
+                  <circle cx="12" cy="18.5" r="1.65"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="cos-page-title">Cuộc gọi</div>
+          <div class="cos-recents-scroll" id="cosRecentsList"></div>
+        </div>
+
+        <div class="cos-dialpad-sheet" id="cosDialpadSheet">
+          <div class="cos-sheet-handle-wrap" id="cosSheetHandle">
+            <div class="cos-sheet-handle"></div>
+          </div>
+          <div class="cos-number-wrap" id="cosNumberWrap">
+            <div class="cos-number-display" id="cosNumberDisplay"></div>
+            <button class="cos-add-contact-link" id="cosAddNumBtn" type="button">Thêm liên hệ</button>
+          </div>
+          <div class="cos-grid" id="cosGrid"></div>
+          <div class="cos-action-row">
+            <button class="cos-collapse-btn" id="cosCollapseBtn" type="button" aria-label="Ẩn bàn phím">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="6" cy="4.8" r="1.9"/><circle cx="12" cy="4.8" r="1.9"/><circle cx="18" cy="4.8" r="1.9"/>
+                <circle cx="6" cy="10.4" r="1.9"/><circle cx="12" cy="10.4" r="1.9"/><circle cx="18" cy="10.4" r="1.9"/>
+                <circle cx="6" cy="16" r="1.9"/><circle cx="12" cy="16" r="1.9"/><circle cx="18" cy="16" r="1.9"/>
+                <circle cx="12" cy="21" r="1.9"/>
+              </svg>
+            </button>
+            <button class="cos-call-btn" id="cosCallBtn" type="button" aria-label="Gọi">
+              <svg width="29" height="29" viewBox="0 0 24 24" fill="#ffffff">
+                <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/>
+              </svg>
+            </button>
+            <button class="cos-backspace-btn" id="cosBackspaceBtn" type="button" aria-label="Xóa">
+              <svg width="24" height="18" viewBox="0 0 28 20" fill="none">
+                <path d="M9.5 2H24C25.1 2 26 2.9 26 4V16C26 17.1 25.1 18 24 18H9.5L2.4 10L9.5 2Z" fill="currentColor"/>
+                <path d="M14.6 7L20.4 13M20.4 7L14.6 13" stroke="var(--cos-sheet)" stroke-width="1.9" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="cos-dialpad-fab" id="cosDialpadFab" type="button" aria-label="Mở bàn phím">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff">
+            <circle cx="6.2" cy="4.8" r="2"/><circle cx="12" cy="4.8" r="2"/><circle cx="17.8" cy="4.8" r="2"/>
+            <circle cx="6.2" cy="10.4" r="2"/><circle cx="12" cy="10.4" r="2"/><circle cx="17.8" cy="10.4" r="2"/>
+            <circle cx="6.2" cy="16" r="2"/><circle cx="12" cy="16" r="2"/><circle cx="17.8" cy="16" r="2"/>
+            <circle cx="12" cy="21" r="2"/>
+          </svg>
+        </button>
+      </div>
     </section>
 
     <!-- TAB: VOICEMAIL (iOS only) -->
@@ -1635,15 +2694,22 @@
           <span>Gần đây</span>
         </button>
         <button class="tab-btn" data-tab="contacts" type="button">
-          <div class="tab-icon-wrap">
+          <div class="tab-icon-wrap icon-default">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
               <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4.2a3.3 3.3 0 110 6.6 3.3 3.3 0 010-6.6zm0 13.6a7.7 7.7 0 01-6.15-3.05c.08-2.05 4.1-3.15 6.15-3.15s6.07 1.1 6.15 3.15A7.7 7.7 0 0112 19.8z"/>
+            </svg>
+          </div>
+          <div class="tab-icon-wrap icon-cos">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+              <rect x="4" y="3" width="16" height="18" rx="2.5"/>
+              <circle cx="12" cy="9.5" r="2.6"/>
+              <path d="M7.8 16.8c.9-2 2.4-3 4.2-3s3.3 1 4.2 3" stroke-linecap="round"/>
             </svg>
           </div>
           <span>Danh bạ</span>
         </button>
         <button class="tab-btn active" data-tab="keypad" type="button">
-          <div class="tab-icon-wrap">
+          <div class="tab-icon-wrap icon-default">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
               <circle cx="6.2" cy="4.8" r="2.15"/><circle cx="12" cy="4.8" r="2.15"/><circle cx="17.8" cy="4.8" r="2.15"/>
               <circle cx="6.2" cy="10.4" r="2.15"/><circle cx="12" cy="10.4" r="2.15"/><circle cx="17.8" cy="10.4" r="2.15"/>
@@ -1651,7 +2717,13 @@
               <circle cx="12" cy="21.2" r="2.15"/>
             </svg>
           </div>
-          <span>Bàn phím</span>
+          <div class="tab-icon-wrap icon-cos">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/>
+            </svg>
+          </div>
+          <span class="label-default">Bàn phím</span>
+          <span class="label-cos">Cuộc gọi</span>
         </button>
         <button class="tab-btn" data-tab="voicemail" type="button">
           <div class="tab-icon-wrap">
@@ -1711,7 +2783,7 @@
     </div>
   </div>
 
-  <!-- ================= CALL DETAIL SHEET ================= -->
+  <!-- ================= CALL DETAIL SHEET (iOS / Android) ================= -->
   <div class="add-contact-sheet" id="callDetailSheet">
     <div class="add-contact-box">
       <div class="add-contact-top">
@@ -1723,6 +2795,83 @@
       <div class="call-detail-actions">
         <button type="button" class="cd-btn-del" id="deleteCallDetailBtn">Xóa mục này</button>
         <button type="button" class="cd-btn-call" id="redialCallDetailBtn">Gọi lại</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CALL DETAIL FULL SCREEN (OPPO ColorOS) ================= -->
+  <div class="cos-detail-screen" id="cosDetailScreen">
+    <div class="cos-detail-topbar">
+      <button class="cos-icon-btn" id="cosDetailBackBtn" type="button" aria-label="Quay lại">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"/>
+          <polyline points="12 19 5 12 12 5"/>
+        </svg>
+      </button>
+      <div class="cos-detail-right-icons">
+        <button class="cos-icon-btn" id="cosDetailAddContactBtn" type="button" aria-label="Thêm liên hệ">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9.5" cy="8" r="3.6"/>
+            <path d="M3.5 19c1-3.2 3.2-4.8 6-4.8 1.5 0 2.9.5 4 1.4"/>
+            <line x1="18.5" y1="11" x2="18.5" y2="17"/>
+            <line x1="15.5" y1="14" x2="21.5" y2="14"/>
+          </svg>
+        </button>
+        <button class="cos-icon-btn" type="button" tabindex="-1" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5.5" r="1.65"/>
+            <circle cx="12" cy="12" r="1.65"/>
+            <circle cx="12" cy="18.5" r="1.65"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="cos-detail-avatar">
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 12c2.7 0 4.6-2 4.6-4.6S14.7 2.8 12 2.8 7.4 4.8 7.4 7.4 9.3 12 12 12zm0 2.2c-3.5 0-7.8 1.7-7.8 5.2v1.1c0 .5.4.9.9.9h13.8c.5 0 .9-.4.9-.9v-1.1c0-3.5-4.3-5.2-7.8-5.2z"/>
+      </svg>
+    </div>
+    <div class="cos-detail-number" id="cosDetailNumber">0988 064 235</div>
+    <div class="cos-detail-loc" id="cosDetailLoc">Việt Nam</div>
+    <div class="cos-detail-actions">
+      <button class="cos-detail-action-card" id="cosDetailCallBtn" type="button">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/>
+        </svg>
+        <span>Gọi</span>
+      </button>
+      <button class="cos-detail-action-card" type="button" tabindex="-1">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M4 4h16a2 2 0 012 2v10a2 2 0 01-2 2H8l-4 4V6a2 2 0 012-2zm3 5v1.8h10V9H7zm0 3.5v1.8h7v-1.8H7z"/>
+        </svg>
+        <span>Nhắn tin</span>
+      </button>
+      <button class="cos-detail-action-card" type="button" tabindex="-1">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17 10.5V7a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1v-3.5l4 4v-11l-4 4z"/>
+        </svg>
+        <span>Video</span>
+      </button>
+    </div>
+    <div class="cos-detail-section-head">
+      <span>Nhật ký cuộc gọi</span>
+      <button type="button" id="cosDetailSeeAllBtn">Xem tất cả</button>
+    </div>
+    <div class="cos-detail-log-card" id="cosDetailLogCard"></div>
+    <button class="cos-detail-del-btn" id="cosDetailDelBtn" type="button">Xóa mục này</button>
+  </div>
+
+  <!-- ================= IN-APP CONFIRM CLEAR RECENTS SHEET (NO BROWSER confirm()) ================= -->
+  <div class="add-contact-sheet" id="confirmClearSheet">
+    <div class="add-contact-box">
+      <div class="add-contact-top">
+        <button type="button" id="cancelClearRecents">Hủy</button>
+        <strong>Xóa lịch sử</strong>
+        <span style="width:40px;"></span>
+      </div>
+      <p class="ios-guide-note" style="margin-bottom:16px;">Bạn muốn xóa toàn bộ lịch sử cuộc gọi gần đây?</p>
+      <div class="call-detail-actions">
+        <button type="button" class="cd-btn-del" id="confirmClearRecentsBtn">Xóa tất cả</button>
       </div>
     </div>
   </div>
@@ -1842,6 +2991,93 @@
             </svg>
           </button>
         </div>
+
+        <!-- OPPO ColorOS 3x3 Active Call Grid (Screenshot 1) -->
+        <div class="cos-call-grid">
+          <div class="cos-ctrl-item">
+            <button class="cos-circle-btn active" id="cosRecBtn" type="button" aria-label="Sẵn sàng ghi">
+              <svg width="26" height="24" viewBox="0 0 28 24" fill="none">
+                <rect x="2" y="3" width="24" height="18" rx="3" fill="currentColor"/>
+                <circle cx="9.2" cy="12" r="2.7" stroke="var(--cos-rec-bg, #ffffff)" stroke-width="1.8"/>
+                <circle cx="18.8" cy="12" r="2.7" stroke="var(--cos-rec-bg, #ffffff)" stroke-width="1.8"/>
+                <line x1="9.2" y1="14.7" x2="18.8" y2="14.7" stroke="var(--cos-rec-bg, #ffffff)" stroke-width="1.8"/>
+              </svg>
+            </button>
+            <span class="cos-ctrl-label">Sẵn sàng ghi</span>
+          </div>
+          <div class="cos-ctrl-item dimmed">
+            <button class="cos-circle-btn dimmed" type="button" tabindex="-1" aria-label="Giữ máy">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6.5" y="5" width="3.5" height="14" rx="1.2"/>
+                <rect x="14" y="5" width="3.5" height="14" rx="1.2"/>
+              </svg>
+            </button>
+            <span class="cos-ctrl-label">Giữ máy</span>
+          </div>
+          <div class="cos-ctrl-item dimmed">
+            <button class="cos-circle-btn dimmed" type="button" tabindex="-1" aria-label="Thêm cuộc gọi">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
+            <span class="cos-ctrl-label">Thêm cuộc gọi</span>
+          </div>
+
+          <div class="cos-ctrl-item">
+            <button class="cos-circle-btn" id="cosMuteBtn" type="button" aria-label="Tắt tiếng">
+              <svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/>
+              </svg>
+            </button>
+            <span class="cos-ctrl-label">Tắt tiếng</span>
+          </div>
+          <div class="cos-ctrl-item dimmed">
+            <button class="cos-circle-btn dimmed" type="button" tabindex="-1" aria-label="Cuộc gọi video">
+              <svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17 10.5V7a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1v-3.5l4 4v-11l-4 4z"/>
+              </svg>
+            </button>
+            <span class="cos-ctrl-label">Cuộc gọi video</span>
+          </div>
+          <div class="cos-ctrl-item">
+            <button class="cos-circle-btn ai-ring" type="button" tabindex="-1" aria-label="Tóm tắt">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="#ffffff">
+                <path d="M6 3h9a2 2 0 012 2v3.2l-2 1.8V5H6v14h9v-2.4l2-1.5V19a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2zm2 5h5v1.8H8V8zm0 3.5h5v1.8H8v-1.8zm0 3.5h3.5v1.8H8V15z"/>
+                <path d="M19 6.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/>
+              </svg>
+            </button>
+            <span class="cos-ctrl-label">Tóm tắt</span>
+          </div>
+
+          <div class="cos-ctrl-item">
+            <button class="cos-circle-btn" id="cosSpeakerBtn" type="button" aria-label="Loa">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+              </svg>
+            </button>
+            <span class="cos-ctrl-label">Loa</span>
+          </div>
+          <div class="cos-ctrl-item">
+            <button class="cos-circle-btn end-btn" id="cosEndBtn" type="button" aria-label="Kết thúc">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="#ffffff">
+                <path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 01-.29-.7c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 00-2.67-1.85.996.996 0 01-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/>
+              </svg>
+            </button>
+            <span class="cos-ctrl-label">Kết thúc</span>
+          </div>
+          <div class="cos-ctrl-item">
+            <button class="cos-circle-btn" id="cosIncallKeypadBtn" type="button" aria-label="Bàn phím quay số">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="6" cy="5" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="18" cy="5" r="1.9"/>
+                <circle cx="6" cy="11" r="1.9"/><circle cx="12" cy="11" r="1.9"/><circle cx="18" cy="11" r="1.9"/>
+                <circle cx="6" cy="17" r="1.9"/><circle cx="12" cy="17" r="1.9"/><circle cx="18" cy="17" r="1.9"/>
+                <circle cx="12" cy="22" r="1.9"/>
+              </svg>
+            </button>
+            <span class="cos-ctrl-label">Bàn phím quay số</span>
+          </div>
+        </div>
       </div>
 
       <!-- In-Call DTMF Keypad -->
@@ -1868,7 +3104,16 @@
   <div class="secret-modal" id="secretModal">
     <div class="secret-card">
       <h2>Cài đặt đầu dây & Chống lộ (Ẩn)</h2>
-      <p class="hint">Mở lại bằng mã <b>*#00#</b> + Gọi, hoặc nhấn giữ góc trên trái 3 giây.</p>
+      <p class="hint">Mở lại bằng mã <b>*#00#</b> + Gọi (khóa góc ẩn khi đang gọi để tránh bấm nhầm).</p>
+
+      <div class="s-device-box" id="deviceDetectBox">
+        <div class="s-device-row">
+          <strong id="detectedDeviceTitle">Đang nhận diện máy...</strong>
+          <span class="s-device-badge" id="detectedDeviceBadge">—</span>
+        </div>
+        <div class="s-device-note" id="detectedDeviceNote"></div>
+        <button class="s-btn s-btn-secondary s-btn-sm" id="btnApplyRecommendedTheme" type="button" style="margin-top:8px;display:none;">Áp dụng giao diện đề xuất</button>
+      </div>
 
       <div class="s-field">
         <label>Mã đầu dây nhận (Room ID — khớp với máy Bên Nghe)</label>
@@ -1878,32 +3123,44 @@
       <div class="s-field">
         <label>Giao diện hệ điều hành</label>
         <select id="cfgTheme">
-          <option value="ios">iPhone (iOS 26 Liquid Glass — Mặc định)</option>
-          <option value="auto">Tự động khớp máy (iPhone / Android)</option>
-          <option value="android">Android (Google Phone)</option>
+          <option value="auto">Tự động khớp máy (iPhone → iOS, OPPO → ColorOS)</option>
+          <option value="coloros">OPPO / OnePlus / realme (ColorOS)</option>
+          <option value="ios">iPhone (iOS 26 Liquid Glass)</option>
+          <option value="android">Android (Google Phone / Material You)</option>
         </select>
       </div>
 
       <div class="s-field">
         <label>Chế độ Sáng / Tối</label>
         <select id="cfgColorScheme">
-          <option value="light">Nền Sáng (Giống mẫu iPhone)</option>
+          <option value="light">Nền Sáng (Giống mẫu thật)</option>
           <option value="auto">Tự động theo máy</option>
           <option value="dark">Luôn nền Tối</option>
         </select>
       </div>
 
       <div class="s-box">
-        <div class="s-box-title">Chế độ Toàn màn hình (Giống đang gọi thật)</div>
+        <div class="s-box-title">Khóa chống xao nhãng & Ẩn cửa sổ nổi</div>
+        <div class="s-row">
+          <span>Khóa cử chỉ/popup/tab xao nhãng khi mô phỏng</span>
+          <input type="checkbox" id="cfgFocusLock" style="width:20px;height:20px;" />
+        </div>
         <div class="s-row">
           <span>Tự động vào Toàn màn hình khi nhấn Gọi</span>
           <input type="checkbox" id="cfgAutoFullscreen" style="width:20px;height:20px;" />
         </div>
-        <div class="s-row" style="margin-bottom:8px;">
-          <span>Hiện thanh trạng thái iOS khi Toàn màn hình</span>
+        <div class="s-row">
+          <span>Hiện thanh trạng thái giả lập khi Toàn màn hình</span>
           <input type="checkbox" id="cfgFullscreenStatusBar" style="width:20px;height:20px;" />
         </div>
-        <button class="s-btn s-btn-secondary s-btn-sm" id="btnToggleFullscreen" type="button">Bật / Tắt Toàn màn hình ngay</button>
+        <div class="s-row" style="margin-bottom:8px;">
+          <span>Hiện nút Toàn màn hình nổi trên màn hình chính</span>
+          <input type="checkbox" id="cfgShowFsFloatBtn" style="width:20px;height:20px;" />
+        </div>
+        <div class="s-mini-row">
+          <button class="s-btn s-btn-secondary s-btn-sm" id="btnToggleFullscreen" type="button">Bật / Tắt Toàn màn hình</button>
+          <button class="s-btn s-btn-danger s-btn-sm" id="btnClearRecentsInCfg" type="button" style="width:auto;padding:8px 12px;">Xóa lịch sử</button>
+        </div>
         <div class="s-status" id="fsStatusText"></div>
       </div>
 
@@ -1956,21 +3213,42 @@
     // ================= ANTI-DETECTION BROWSER HARDENING =================
     document.addEventListener('contextmenu', e => e.preventDefault());
     document.addEventListener('gesturestart', e => e.preventDefault());
+    document.addEventListener('gesturechange', e => e.preventDefault());
+    document.addEventListener('gestureend', e => e.preventDefault());
+    document.addEventListener('dragstart', e => e.preventDefault());
+    document.addEventListener('selectstart', e => {
+      const tag = e.target && e.target.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA') e.preventDefault();
+    });
+    document.addEventListener('touchmove', e => {
+      if (cfg && cfg.focusLock !== false && e.touches && e.touches.length > 1) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+    document.addEventListener('keydown', e => {
+      if (cfg && cfg.focusLock !== false && (e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) {
+        e.preventDefault();
+      }
+    });
 
     // ================= CONFIG & STORAGE =================
     const STORAGE_KEY = 'phone_sim_cfg_v2';
     const RECENTS_KEY = 'phone_sim_recents_v2';
+    const DEVICE_CACHE_KEY = 'phone_sim_device_cache_v1';
     const PEER_PREFIX = 'vnsim-rx-';
     const IDB_NAME = 'phone_sim_media_v1';
     const IDB_STORE = 'audio_blobs';
     const INVALID_AUDIO_KEY = 'invalid_carrier_audio';
+    const VALID_THEMES = ['auto', 'ios', 'coloros', 'android'];
 
     const DEFAULT_CFG = {
       room: '8888',
-      theme: 'ios',
+      theme: 'auto',
       colorScheme: 'light',
+      focusLock: true,
       autoFullscreen: true,
       showFsStatusBar: true,
+      showFsFloatBtn: false,
       validation: 'vn_standard',
       invalidMode: 'sit_tone',
       demoMode: false,
@@ -1984,7 +3262,9 @@
         const urlParams = new URLSearchParams(location.search);
         const merged = { ...DEFAULT_CFG, ...parsed };
         if (urlParams.get('room')) merged.room = urlParams.get('room');
-        if (urlParams.get('theme')) merged.theme = urlParams.get('theme');
+        const qTheme = urlParams.get('theme');
+        if (qTheme && VALID_THEMES.includes(qTheme)) merged.theme = qTheme;
+        if (!VALID_THEMES.includes(merged.theme)) merged.theme = 'auto';
         return merged;
       } catch {
         return { ...DEFAULT_CFG };
@@ -1995,9 +3275,11 @@
 
     function saveCfg(next) {
       cfg = { ...cfg, ...next };
+      if (!VALID_THEMES.includes(cfg.theme)) cfg.theme = 'auto';
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
       applyAppearance();
       renderContacts();
+      renderRecents();
     }
 
     // ================= INDEXEDDB FOR CUSTOM CARRIER ERROR AUDIO =================
@@ -2069,13 +3351,253 @@
       return null;
     }
 
-    // ================= APPEARANCE (OS + AUTO DARK MODE) =================
+    // ================= DEVICE DETECTION & THEME RECOMMENDATION =================
+    const THEME_LABELS = {
+      ios: 'iOS (iPhone)',
+      coloros: 'ColorOS (OPPO)',
+      android: 'Google Phone (Android)'
+    };
+
+    const OPPO_UA_RE = /\b(OPPO|ColorOS|HeyTapBrowser|OppoBrowser|Find\s*[XN]\d*|Reno\s*\d+|CPH\d{4})\b/i;
+    const OPPO_CN_MODEL_RE = /\bP[A-Z]{2}[A-Z0-9](?:00|10|20|30)\b/;
+    const ONEPLUS_RE = /\b(OnePlus|NE\d{4}|LE\d{4}|GM\d{4}|IN\d{4}|KB\d{4}|HD\d{4}|BE\d{4})\b/i;
+    const REALME_RE = /\b(realme|RMX\d{4})\b/i;
+    const SAMSUNG_RE = /\b(Samsung|SM-[A-Z0-9]+|GT-[A-Z0-9]+)\b/i;
+    const XIAOMI_RE = /\b(Xiaomi|Redmi|POCO|Mi\s*\d+|M\d{4}[A-Z0-9]+|2\d{3}[0-9A-Z]{5,})\b/i;
+    const VIVO_RE = /\b(vivo|iQOO|V\d{4}[A-Z]?)\b/i;
+    const PIXEL_RE = /\bPixel\s*[0-9a-zA-Z]*/i;
+
+    function detectDeviceProfile(uaInput, modelHint = '', platformInput = '', maxTouchPoints = 0, uaPlatform = '') {
+      const ua = String(uaInput || '');
+      const model = String(modelHint || '').trim();
+      const platform = String(platformInput || '');
+      const combined = (model ? model + ' ' : '') + ua;
+
+      if (/iPhone|iPod/i.test(ua)) {
+        return {
+          brand: 'iphone',
+          label: 'iPhone (iOS)',
+          model: 'iPhone',
+          os: 'ios',
+          recommendedTheme: 'ios',
+          recommendedLabel: THEME_LABELS.ios,
+          confidence: 'high',
+          source: 'userAgent',
+          hintNote: 'Đã nhận diện iPhone — đề xuất dùng giao diện iOS 26 Liquid Glass.'
+        };
+      }
+      if (/iPad/i.test(ua) || (platform === 'MacIntel' && maxTouchPoints > 1)) {
+        return {
+          brand: 'ipad',
+          label: 'iPad (iPadOS)',
+          model: 'iPad',
+          os: 'ios',
+          recommendedTheme: 'ios',
+          recommendedLabel: THEME_LABELS.ios,
+          confidence: 'high',
+          source: 'userAgent',
+          hintNote: 'Đã nhận diện iPad — đề xuất dùng giao diện iOS.'
+        };
+      }
+
+      const isAndroid = /Android/i.test(ua) || /Android/i.test(uaPlatform);
+      if (isAndroid) {
+        const src = model ? 'userAgentData' : 'userAgent';
+        if (OPPO_UA_RE.test(combined) || OPPO_CN_MODEL_RE.test(combined)) {
+          return {
+            brand: 'oppo',
+            label: model ? `OPPO (${model})` : 'OPPO',
+            model,
+            os: 'android',
+            recommendedTheme: 'coloros',
+            recommendedLabel: THEME_LABELS.coloros,
+            confidence: 'high',
+            source: src,
+            hintNote: 'Đã nhận diện máy OPPO — đề xuất dùng giao diện ColorOS để trùng khớp thật.'
+          };
+        }
+        if (ONEPLUS_RE.test(combined)) {
+          return {
+            brand: 'oneplus',
+            label: model ? `OnePlus (${model})` : 'OnePlus',
+            model,
+            os: 'android',
+            recommendedTheme: 'coloros',
+            recommendedLabel: THEME_LABELS.coloros,
+            confidence: 'high',
+            source: src,
+            hintNote: 'OnePlus dùng chung nền giao diện ColorOS/OxygenOS — đề xuất chọn ColorOS.'
+          };
+        }
+        if (REALME_RE.test(combined)) {
+          return {
+            brand: 'realme',
+            label: model ? `realme (${model})` : 'realme',
+            model,
+            os: 'android',
+            recommendedTheme: 'coloros',
+            recommendedLabel: THEME_LABELS.coloros,
+            confidence: 'high',
+            source: src,
+            hintNote: 'realme UI dựa trên ColorOS — đề xuất chọn ColorOS.'
+          };
+        }
+        if (SAMSUNG_RE.test(combined)) {
+          return {
+            brand: 'samsung',
+            label: model ? `Samsung (${model})` : 'Samsung',
+            model,
+            os: 'android',
+            recommendedTheme: 'android',
+            recommendedLabel: THEME_LABELS.android,
+            confidence: 'high',
+            source: src,
+            hintNote: 'Đã nhận diện Samsung Android — đề xuất giao diện Android.'
+          };
+        }
+        if (XIAOMI_RE.test(combined)) {
+          return {
+            brand: 'xiaomi',
+            label: model ? `Xiaomi / Redmi (${model})` : 'Xiaomi / Redmi',
+            model,
+            os: 'android',
+            recommendedTheme: 'android',
+            recommendedLabel: THEME_LABELS.android,
+            confidence: 'high',
+            source: src,
+            hintNote: 'Đã nhận diện Xiaomi/Redmi — đề xuất giao diện Android.'
+          };
+        }
+        if (VIVO_RE.test(combined)) {
+          return {
+            brand: 'vivo',
+            label: model ? `vivo (${model})` : 'vivo',
+            model,
+            os: 'android',
+            recommendedTheme: 'android',
+            recommendedLabel: THEME_LABELS.android,
+            confidence: 'high',
+            source: src,
+            hintNote: 'Đã nhận diện vivo Android — đề xuất giao diện Android.'
+          };
+        }
+        if (PIXEL_RE.test(combined)) {
+          return {
+            brand: 'pixel',
+            label: model ? `Google Pixel (${model})` : 'Google Pixel',
+            model,
+            os: 'android',
+            recommendedTheme: 'android',
+            recommendedLabel: THEME_LABELS.android,
+            confidence: 'high',
+            source: src,
+            hintNote: 'Đã nhận diện Google Pixel — đề xuất giao diện Google Phone.'
+          };
+        }
+        const frozenUA = /Android 10; K\)/i.test(ua);
+        return {
+          brand: 'android',
+          label: model ? `Android (${model})` : 'Android (chưa rõ hãng)',
+          model,
+          os: 'android',
+          recommendedTheme: 'android',
+          recommendedLabel: THEME_LABELS.android,
+          confidence: model ? 'medium' : 'low',
+          source: src,
+          hintNote: frozenUA && !model
+            ? 'Trình duyệt ẩn tên dòng máy (Android 10; K). Nếu máy này là OPPO / OnePlus / realme, hãy chọn thủ công ColorOS bên dưới.'
+            : 'Đã nhận diện Android — nếu dùng OPPO / OnePlus / realme hãy chuyển sang ColorOS.'
+        };
+      }
+
+      return {
+        brand: 'desktop',
+        label: 'Máy tính / Khác',
+        model: '',
+        os: 'desktop',
+        recommendedTheme: 'ios',
+        recommendedLabel: THEME_LABELS.ios,
+        confidence: 'low',
+        source: 'fallback',
+        hintNote: 'Đang mở trên máy tính hoặc trình duyệt không rõ kiểu máy — bạn có thể chọn thủ công iOS, ColorOS hoặc Android.'
+      };
+    }
+
+    function loadCachedDeviceProfile() {
+      try {
+        const raw = localStorage.getItem(DEVICE_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.recommendedTheme) return null;
+        const currentIsAndroid = /Android/i.test(navigator.userAgent);
+        const currentIsIOS = /iPhone|iPod|iPad/i.test(navigator.userAgent);
+        if (currentIsIOS && parsed.os !== 'ios') return null;
+        if (currentIsAndroid && parsed.os !== 'android') return null;
+        if (!currentIsIOS && !currentIsAndroid && parsed.os !== 'desktop') return null;
+        return { ...parsed, source: 'cache' };
+      } catch {
+        return null;
+      }
+    }
+
+    function saveCachedDeviceProfile(profile) {
+      try {
+        if (profile && profile.confidence === 'high') {
+          localStorage.setItem(DEVICE_CACHE_KEY, JSON.stringify(profile));
+        }
+      } catch {}
+    }
+
+    let detectedDevice = (() => {
+      const syncProfile = detectDeviceProfile(
+        navigator.userAgent,
+        '',
+        navigator.platform,
+        navigator.maxTouchPoints || 0,
+        (navigator.userAgentData && navigator.userAgentData.platform) || ''
+      );
+      if (syncProfile.confidence === 'high') return syncProfile;
+      return loadCachedDeviceProfile() || syncProfile;
+    })();
+
+    async function refreshHighEntropyDevice() {
+      if (!navigator.userAgentData || typeof navigator.userAgentData.getHighEntropyValues !== 'function') {
+        return detectedDevice;
+      }
+      try {
+        const hints = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']);
+        const refined = detectDeviceProfile(
+          navigator.userAgent,
+          hints.model || '',
+          navigator.platform,
+          navigator.maxTouchPoints || 0,
+          hints.platform || ''
+        );
+        const prevTheme = getEffectiveTheme();
+        detectedDevice = refined;
+        saveCachedDeviceProfile(refined);
+        if (getEffectiveTheme() !== prevTheme) {
+          applyAppearance();
+        }
+        renderDeviceDetectBox();
+      } catch {}
+      return detectedDevice;
+    }
+
+    // ================= APPEARANCE (OS + DEVICE MATCH + AUTO DARK MODE) =================
     const darkMediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
+    function getEffectiveTheme() {
+      if (cfg.theme === 'android' || cfg.theme === 'coloros' || cfg.theme === 'ios') return cfg.theme;
+      return (detectedDevice && detectedDevice.recommendedTheme) || 'ios';
+    }
+
     function detectIsAndroid() {
-      if (cfg.theme === 'android') return true;
-      if (cfg.theme === 'ios') return false;
-      return /Android/i.test(navigator.userAgent);
+      return getEffectiveTheme() === 'android';
+    }
+
+    function detectIsColorOS() {
+      return getEffectiveTheme() === 'coloros';
     }
 
     function detectIsDark() {
@@ -2098,23 +3620,87 @@
     }
 
     function updateStatusBarTheme(inCall = false) {
-      const isAnd = detectIsAndroid();
+      const theme = getEffectiveTheme();
+      const isAnd = theme === 'android';
+      const isCos = theme === 'coloros';
       document.documentElement.classList.toggle('in-call', inCall);
       document.documentElement.classList.toggle('in-call-android', inCall && isAnd);
+      document.documentElement.classList.toggle('in-call-coloros', inCall && isCos);
       if (inCall) {
-        setDynamicThemeColor(isAnd ? '#141922' : '#1c212b', true);
+        const callBg = isCos ? '#4b3d28' : isAnd ? '#141922' : '#1c212b';
+        setDynamicThemeColor(callBg, true);
         return;
       }
       const isDark = detectIsDark();
-      const bg = isDark ? (isAnd ? '#121316' : '#000000') : '#ffffff';
+      const bg = isCos
+        ? (isDark ? '#0f1012' : '#f7f8fa')
+        : isAnd
+          ? (isDark ? '#121316' : '#ffffff')
+          : (isDark ? '#000000' : '#ffffff');
       setDynamicThemeColor(bg, isDark);
     }
 
+    function activateTab(target) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === target));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + target));
+    }
+
     function applyAppearance() {
-      document.body.classList.toggle('theme-android', detectIsAndroid());
+      const theme = getEffectiveTheme();
+      document.body.classList.toggle('theme-android', theme === 'android');
+      document.body.classList.toggle('theme-coloros', theme === 'coloros');
       document.body.classList.toggle('dark-mode', detectIsDark());
+      document.body.classList.toggle('focus-locked', cfg.focusLock !== false);
+      document.body.classList.toggle('show-fs-float', !!cfg.showFsFloatBtn);
+      if (theme === 'coloros') {
+        const activeBtn = document.querySelector('.tab-btn.active');
+        const activeTab = activeBtn ? activeBtn.getAttribute('data-tab') : 'keypad';
+        if (activeTab !== 'keypad' && activeTab !== 'contacts') {
+          activateTab('keypad');
+        }
+      }
       syncFullscreenUI();
       updateStatusBarTheme(callState !== 'idle');
+    }
+
+    function renderDeviceDetectBox() {
+      const box = document.getElementById('deviceDetectBox');
+      const titleEl = document.getElementById('detectedDeviceTitle');
+      const badgeEl = document.getElementById('detectedDeviceBadge');
+      const noteEl = document.getElementById('detectedDeviceNote');
+      const applyBtn = document.getElementById('btnApplyRecommendedTheme');
+      if (!box || !titleEl || !badgeEl || !noteEl || !applyBtn) return;
+
+      const selectedVal = document.getElementById('secretModal').classList.contains('open')
+        ? document.getElementById('cfgTheme').value
+        : cfg.theme;
+      const effectiveTheme = selectedVal === 'auto' ? detectedDevice.recommendedTheme : selectedVal;
+      const isMatched = effectiveTheme === detectedDevice.recommendedTheme;
+
+      titleEl.textContent = `Máy nhận diện: ${detectedDevice.label}`;
+      box.classList.remove('matched', 'mismatch');
+
+      if (selectedVal === 'auto') {
+        box.classList.add('matched');
+        badgeEl.textContent = 'Tự động khớp';
+        noteEl.textContent = `${detectedDevice.hintNote} Đang dùng: ${THEME_LABELS[effectiveTheme]}.`;
+        applyBtn.style.display = 'none';
+      } else if (isMatched) {
+        box.classList.add('matched');
+        badgeEl.textContent = 'Khớp kiểu máy';
+        noteEl.textContent = `${detectedDevice.hintNote}`;
+        applyBtn.style.display = 'none';
+      } else if (detectedDevice.confidence !== 'low') {
+        box.classList.add('mismatch');
+        badgeEl.textContent = 'Lệch kiểu máy!';
+        noteEl.textContent = `Cảnh báo: Máy là ${detectedDevice.label} nhưng đang chọn ${THEME_LABELS[effectiveTheme]}. Nên chuyển sang ${detectedDevice.recommendedLabel} để không bị lộ.`;
+        applyBtn.textContent = `Áp dụng đề xuất: ${detectedDevice.recommendedLabel}`;
+        applyBtn.style.display = 'block';
+      } else {
+        badgeEl.textContent = `Đề xuất: ${THEME_LABELS[detectedDevice.recommendedTheme]}`;
+        noteEl.textContent = detectedDevice.hintNote;
+        applyBtn.style.display = 'none';
+      }
     }
 
     if (darkMediaQuery && darkMediaQuery.addEventListener) {
@@ -2227,13 +3813,15 @@
       const fsStatus = document.getElementById('fsStatusText');
       if (fsStatus) {
         if (fs) {
-          fsStatus.textContent = 'Đang ở chế độ Toàn màn hình (chạm đúp thanh giờ trên cùng hoặc nhấn Esc để thoát).';
+          fsStatus.textContent = cfg.focusLock !== false
+            ? 'Đang Toàn màn hình (chạm 3 lần thanh giờ trên cùng hoặc nhấn Esc để thoát).'
+            : 'Đang Toàn màn hình (chạm đúp thanh giờ trên cùng hoặc nhấn Esc để thoát).';
         } else if (standalone) {
           fsStatus.textContent = 'Đang chạy dạng ứng dụng Màn hình chính (PWA toàn màn hình).';
         } else if (!supportsFullscreenAPI()) {
           fsStatus.textContent = 'Safari iPhone: hãy dùng Chia sẻ → Thêm vào Màn hình chính để chạy toàn màn hình.';
         } else {
-          fsStatus.textContent = 'Chưa bật Toàn màn hình. Nhấn nút trên hoặc nút Toàn màn hình góc phải màn hình chính.';
+          fsStatus.textContent = 'Chưa bật Toàn màn hình. Hệ thống sẽ tự vào khi nhấn Gọi (hoặc bấm nút trên).';
         }
       }
     }
@@ -2248,22 +3836,30 @@
     }
 
     function renderBatteryIndicator(levelPct, charging = false) {
+      const pct = Math.max(1, Math.min(100, Math.round(levelPct)));
       const fill = document.getElementById('statusBatteryFill');
       const text = document.getElementById('statusBatteryText');
       const bodyEl = document.getElementById('statusBatteryBody');
-      if (!fill || !text || !bodyEl) return;
-      const pct = Math.max(1, Math.min(100, Math.round(levelPct)));
-      fill.style.width = `${pct}%`;
-      text.textContent = String(pct);
-      fill.className = 'ios-battery-fill';
-      bodyEl.classList.remove('text-invert');
-      if (charging) {
-        fill.classList.add('level-charging');
-      } else if (pct <= 20) {
-        fill.classList.add('level-low');
-        bodyEl.classList.add('text-invert');
-      } else {
-        fill.classList.add('level-yellow');
+      if (fill && text && bodyEl) {
+        fill.style.width = `${pct}%`;
+        text.textContent = String(pct);
+        fill.className = 'ios-battery-fill';
+        bodyEl.classList.remove('text-invert');
+        if (charging) {
+          fill.classList.add('level-charging');
+        } else if (pct <= 20) {
+          fill.classList.add('level-low');
+          bodyEl.classList.add('text-invert');
+        } else {
+          fill.classList.add('level-yellow');
+        }
+      }
+      const cosPill = document.getElementById('cosBatteryPill');
+      if (cosPill) {
+        cosPill.textContent = String(pct);
+        cosPill.className = 'cos-battery-pill';
+        if (charging) cosPill.classList.add('level-charging');
+        else if (pct <= 20) cosPill.classList.add('level-low');
       }
     }
 
@@ -2311,17 +3907,27 @@
       document.getElementById('iosInstallSheet').classList.remove('open');
     });
 
-    // Double-tap status bar in fullscreen to cleanly exit fullscreen without visible chrome
-    let lastStatusBarTap = 0;
+    // Exit fullscreen quietly (triple-tap when Focus Lock is ON to prevent accidental exit mid-simulation)
+    let statusBarTapTimes = [];
     document.getElementById('iosStatusBar').addEventListener('click', () => {
       const now = Date.now();
-      if (now - lastStatusBarTap < 360) {
+      const needTaps = cfg.focusLock !== false ? 3 : 2;
+      const windowMs = cfg.focusLock !== false ? 720 : 380;
+      statusBarTapTimes = statusBarTapTimes.filter(t => now - t < windowMs);
+      statusBarTapTimes.push(now);
+      if (statusBarTapTimes.length >= needTaps) {
+        statusBarTapTimes = [];
         exitFullscreen();
-        lastStatusBarTap = 0;
-      } else {
-        lastStatusBarTap = now;
       }
     });
+
+    function closeAllFloatingSheets() {
+      ['addContactSheet', 'callDetailSheet', 'iosInstallSheet', 'cosDetailScreen', 'confirmClearSheet', 'secretModal']
+        .forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('open');
+        });
+    }
 
     // ================= VIETNAM PHONE NUMBER VALIDATION =================
     function parseContactsMap() {
@@ -2574,28 +4180,52 @@
       { d: '#', l: '' }
     ];
 
+    const COS_KEYS = [
+      { d: '1', l: 'vm' },
+      { d: '2', l: 'AĂÂBC' },
+      { d: '3', l: 'DĐEÊF' },
+      { d: '4', l: 'GHI' },
+      { d: '5', l: 'JKL' },
+      { d: '6', l: 'MNOÔƠ' },
+      { d: '7', l: 'PQRS' },
+      { d: '8', l: 'TUƯV' },
+      { d: '9', l: 'WXYZ' },
+      { d: '*', l: ',', sym: true },
+      { d: '0', l: '+', sym: true },
+      { d: '#', l: ';', sym: true }
+    ];
+
     let dialed = '';
     let zeroHoldTimer = null;
     let zeroHeld = false;
+    let cosFilter = 'all';
 
     function updateDialDisplay() {
       const formatted = formatPhoneNumber(dialed);
       const iosDisp = document.getElementById('iosNumberDisplay');
       const andDisp = document.getElementById('andNumberDisplay');
+      const cosDisp = document.getElementById('cosNumberDisplay');
 
       iosDisp.textContent = formatted;
       andDisp.textContent = formatted;
+      if (cosDisp) cosDisp.textContent = formatted;
 
       const len = formatted.length;
       const iosSize = len > 15 ? 24 : len > 12 ? 30 : 38;
       const andSize = len > 15 ? 22 : len > 12 ? 27 : 34;
+      const cosSize = len > 15 ? 22 : len > 12 ? 27 : 32;
       iosDisp.style.fontSize = iosSize + 'px';
       andDisp.style.fontSize = andSize + 'px';
+      if (cosDisp) cosDisp.style.fontSize = cosSize + 'px';
 
       const hasDigits = dialed.length > 0;
       document.getElementById('iosAddNumBtn').classList.toggle('visible', hasDigits);
       document.getElementById('iosBackspaceBtn').classList.toggle('visible', hasDigits);
       document.getElementById('andBackspaceBtn').classList.toggle('visible', hasDigits);
+      const cosWrap = document.getElementById('cosNumberWrap');
+      const cosBs = document.getElementById('cosBackspaceBtn');
+      if (cosWrap) cosWrap.classList.toggle('visible', hasDigits);
+      if (cosBs) cosBs.classList.toggle('has-digits', hasDigits);
     }
 
     function appendDigit(ch) {
@@ -2616,6 +4246,7 @@
     function buildKeypads() {
       const iosGrid = document.getElementById('iosGrid');
       const andGrid = document.getElementById('andGrid');
+      const cosGrid = document.getElementById('cosGrid');
       const incallGrid = document.getElementById('incallGrid');
 
       KEYS.forEach(k => {
@@ -2655,6 +4286,26 @@
         });
         incallGrid.appendChild(b3);
       });
+
+      if (cosGrid) {
+        COS_KEYS.forEach(k => {
+          const bc = document.createElement('button');
+          bc.type = 'button';
+          bc.className = 'cos-key';
+          const digitHtml = k.d === '*'
+            ? `<span class="digit star">*</span>`
+            : `<span class="digit">${k.d}</span>`;
+          let subHtml = '';
+          if (k.l === 'vm') {
+            subHtml = `<span class="letters" aria-hidden="true"><svg width="16" height="9" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5.5" cy="6" r="3.4"/><circle cx="16.5" cy="6" r="3.4"/><line x1="5.5" y1="9.4" x2="16.5" y2="9.4"/></svg></span>`;
+          } else {
+            subHtml = `<span class="letters${k.sym ? ' sym' : ''}">${k.l}</span>`;
+          }
+          bc.innerHTML = digitHtml + subHtml;
+          attachKeyEvents(bc, k.d);
+          cosGrid.appendChild(bc);
+        });
+      }
     }
 
     function attachKeyEvents(btn, digit) {
@@ -2691,8 +4342,9 @@
     }
 
     let bsTimer = null;
-    ['iosBackspaceBtn', 'andBackspaceBtn'].forEach(id => {
+    ['iosBackspaceBtn', 'andBackspaceBtn', 'cosBackspaceBtn'].forEach(id => {
       const btn = document.getElementById(id);
+      if (!btn) return;
       btn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         deleteLastDigit();
@@ -2707,12 +4359,36 @@
       btn.addEventListener('pointerleave', clearBs);
     });
 
-    // ================= WORKING "THÊM SỐ" (ADD CONTACT) =================
-    document.getElementById('iosAddNumBtn').addEventListener('click', () => {
-      document.getElementById('newContactName').value = '';
-      document.getElementById('newContactPhone').value = dialed;
-      document.getElementById('addContactSheet').classList.add('open');
+    // ColorOS dialpad collapse / expand + segmented filter
+    function setCosDialpadCollapsed(collapsed) {
+      const sheet = document.getElementById('cosDialpadSheet');
+      if (sheet) sheet.classList.toggle('collapsed', !!collapsed);
+    }
+    document.getElementById('cosCollapseBtn').addEventListener('click', () => setCosDialpadCollapsed(true));
+    document.getElementById('cosSheetHandle').addEventListener('click', () => setCosDialpadCollapsed(true));
+    document.getElementById('cosDialpadFab').addEventListener('click', () => setCosDialpadCollapsed(false));
+
+    document.getElementById('cosFilterAll').addEventListener('click', () => {
+      cosFilter = 'all';
+      document.getElementById('cosFilterAll').classList.add('active');
+      document.getElementById('cosFilterMissed').classList.remove('active');
+      renderRecents();
     });
+    document.getElementById('cosFilterMissed').addEventListener('click', () => {
+      cosFilter = 'missed';
+      document.getElementById('cosFilterMissed').classList.add('active');
+      document.getElementById('cosFilterAll').classList.remove('active');
+      renderRecents();
+    });
+
+    // ================= WORKING "THÊM SỐ" (ADD CONTACT) =================
+    function openAddContactWith(phone) {
+      document.getElementById('newContactName').value = '';
+      document.getElementById('newContactPhone').value = phone || '';
+      document.getElementById('addContactSheet').classList.add('open');
+    }
+    document.getElementById('iosAddNumBtn').addEventListener('click', () => openAddContactWith(dialed));
+    document.getElementById('cosAddNumBtn').addEventListener('click', () => openAddContactWith(dialed));
     document.getElementById('cancelAddContact').addEventListener('click', () => {
       document.getElementById('addContactSheet').classList.remove('open');
     });
@@ -2852,12 +4528,57 @@
       renderRecents();
     }
 
+    function formatCosDetailDate(ts, fallbackTime = '') {
+      if (!ts) return fallbackTime || '—';
+      const d = new Date(ts);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mo = String(d.getMonth() + 1).padStart(2, '0');
+      const yy = String(d.getFullYear()).slice(-2);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${dd}/${mo}/${yy} ${hh}:${mm}`;
+    }
+
     function openCallDetail(idx) {
       const list = loadRecents();
       const item = list[idx];
       if (!item) return;
       selectedRecentIdx = idx;
       const meta = getStatusMeta(item);
+
+      if (detectIsColorOS()) {
+        const formatted = formatPhoneNumber(item.raw || '') || item.raw || '—';
+        document.getElementById('cosDetailNumber').textContent = item.title || formatted;
+        document.getElementById('cosDetailLoc').textContent = (item.title && item.title !== formatted) ? formatted : 'Việt Nam';
+        const dur = Math.max(0, Math.floor(Number(item.durationSec) || 0));
+        const statusSummary = dur > 0
+          ? `Gọi đi  ${formatDurationText(dur)}`
+          : (meta.label ? `Gọi đi  ${meta.label}` : 'Gọi đi');
+        const arrowColor = (item.missed || meta.fail) ? 'var(--cos-red)' : 'var(--cos-muted)';
+        document.getElementById('cosDetailLogCard').innerHTML = `
+          <div class="cos-detail-log-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="${arrowColor}" style="margin-top:3px;flex-shrink:0;">
+              <path d="M19 6.41L17.59 5 7 15.59V9H5v10h10v-2H8.41z" transform="rotate(90 12 12)"/>
+            </svg>
+            <div style="min-width:0;">
+              <div class="cos-detail-log-date">${escapeHtml(formatCosDetailDate(item.ts, item.time))}</div>
+              <div class="cos-detail-log-meta">
+                <span class="cos-micro-volte"><span>Vo</span><span>LTE</span></span>
+                <span class="cos-micro-hd">HD</span>
+                <span>${escapeHtml(statusSummary)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="cos-detail-play" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </div>
+        `;
+        document.getElementById('cosDetailScreen').classList.add('open');
+        return;
+      }
+
       const rows = [
         ['Số điện thoại', formatPhoneNumber(item.raw || '') || item.raw || '—'],
         ['Tên hiển thị', item.title || '—'],
@@ -2875,11 +4596,68 @@
       document.getElementById('callDetailSheet').classList.add('open');
     }
 
+    function renderCosRecents(list) {
+      const container = document.getElementById('cosRecentsList');
+      if (!container) return;
+      const indexed = list.map((item, idx) => ({ item, idx }));
+      const filtered = cosFilter === 'missed'
+        ? indexed.filter(({ item }) => {
+            const meta = getStatusMeta(item);
+            return !!item.missed || meta.fail;
+          })
+        : indexed;
+      if (!filtered.length) {
+        container.innerHTML = `<div class="cos-empty-recents">${cosFilter === 'missed' ? 'Không có cuộc gọi nhỡ' : 'Chưa có cuộc gọi gần đây'}</div>`;
+        return;
+      }
+      container.innerHTML = filtered.map(({ item, idx }) => {
+        const meta = getStatusMeta(item);
+        const isFail = !!item.missed || meta.fail;
+        const timeText = formatRecentTime(item.ts, item.time);
+        const subText = meta.label && isFail ? meta.label : (item.sub || 'Việt Nam');
+        const showRecBadge = item.status === 'answered' || item.status === 'ended';
+        const safeRaw = escapeHtml(item.raw || '');
+        return `
+          <div class="cos-recent-item" data-num="${safeRaw}" data-idx="${idx}">
+            <div class="cos-recent-arrow ${isFail ? 'missed' : ''}" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M9 5v2h6.59L4 18.59 5.41 20 17 8.41V15h2V5z" transform="scale(-1,1) translate(-24,0)"/>
+              </svg>
+            </div>
+            <div class="cos-recent-main">
+              <div class="cos-recent-title ${isFail ? 'missed' : ''}">${escapeHtml(item.title || '')}</div>
+              <div class="cos-recent-meta ${isFail ? 'fail' : ''}">
+                <span class="cos-micro-volte"><span>Vo</span><span>LTE</span></span>
+                <span class="cos-micro-hd">HD</span>
+                ${showRecBadge ? '<span class="cos-micro-rec" aria-hidden="true"><svg width="10" height="6" viewBox="0 0 20 10" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="5" r="2.8"/><circle cx="15" cy="5" r="2.8"/><line x1="5" y1="7.8" x2="15" y2="7.8"/></svg></span>' : ''}
+                <span class="meta-txt">${escapeHtml(subText)}</span>
+              </div>
+            </div>
+            <div class="cos-recent-time">${escapeHtml(timeText)}</div>
+            <button class="cos-recent-info" type="button" data-info-idx="${idx}" aria-label="Chi tiết">i</button>
+          </div>
+        `;
+      }).join('');
+      container.querySelectorAll('.cos-recent-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const n = el.getAttribute('data-num');
+          if (n) startOutgoingCall(n);
+        });
+      });
+      container.querySelectorAll('.cos-recent-info').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openCallDetail(Number(btn.getAttribute('data-info-idx')));
+        });
+      });
+    }
+
     function renderRecents() {
       const container = document.getElementById('recentsList');
       const clearBtn = document.getElementById('clearRecentsBtn');
       const list = loadRecents();
       if (clearBtn) clearBtn.disabled = !list.length;
+      renderCosRecents(list);
       if (!list.length) {
         container.innerHTML = '<div class="empty-state">Không có cuộc gọi gần đây</div>';
         return;
@@ -2889,10 +4667,9 @@
         const isFail = !!item.missed || meta.fail;
         const subText = meta.label ? `${item.sub || ''} · ${meta.label}` : (item.sub || 'Việt Nam');
         const timeText = formatRecentTime(item.ts, item.time);
-        const fullTime = formatFullDateTime(item.ts, item.time);
         const safeRaw = escapeHtml(item.raw || '');
         return `
-          <div class="recent-item" data-num="${safeRaw}" data-idx="${idx}" title="${escapeHtml(fullTime)}">
+          <div class="recent-item" data-num="${safeRaw}" data-idx="${idx}">
             <div class="recent-icon">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M9 5v2h6.59L4 18.59 5.41 20 17 8.41V15h2V5z"/>
@@ -2923,12 +4700,18 @@
     }
 
     document.getElementById('clearRecentsBtn').addEventListener('click', () => {
-      if (!loadRecents().length) return;
-      if (confirm('Xóa toàn bộ lịch sử cuộc gọi gần đây?')) {
-        saveRecents([]);
-        renderRecents();
-      }
+      if (!loadRecents().length || cfg.focusLock !== false) return;
+      document.getElementById('confirmClearSheet').classList.add('open');
     });
+    document.getElementById('cancelClearRecents').addEventListener('click', () => {
+      document.getElementById('confirmClearSheet').classList.remove('open');
+    });
+    document.getElementById('confirmClearRecentsBtn').addEventListener('click', () => {
+      saveRecents([]);
+      renderRecents();
+      document.getElementById('confirmClearSheet').classList.remove('open');
+    });
+
     document.getElementById('closeCallDetail').addEventListener('click', () => {
       document.getElementById('callDetailSheet').classList.remove('open');
     });
@@ -2946,6 +4729,33 @@
       const item = list[selectedRecentIdx];
       document.getElementById('callDetailSheet').classList.remove('open');
       if (item && item.raw) startOutgoingCall(item.raw);
+    });
+
+    // ColorOS detail view actions
+    document.getElementById('cosDetailBackBtn').addEventListener('click', () => {
+      document.getElementById('cosDetailScreen').classList.remove('open');
+    });
+    document.getElementById('cosDetailSeeAllBtn').addEventListener('click', () => {
+      document.getElementById('cosDetailScreen').classList.remove('open');
+    });
+    document.getElementById('cosDetailAddContactBtn').addEventListener('click', () => {
+      const item = loadRecents()[selectedRecentIdx];
+      document.getElementById('cosDetailScreen').classList.remove('open');
+      if (item && item.raw) openAddContactWith(item.raw);
+    });
+    document.getElementById('cosDetailCallBtn').addEventListener('click', () => {
+      const item = loadRecents()[selectedRecentIdx];
+      document.getElementById('cosDetailScreen').classList.remove('open');
+      if (item && item.raw) startOutgoingCall(item.raw);
+    });
+    document.getElementById('cosDetailDelBtn').addEventListener('click', () => {
+      const list = loadRecents();
+      if (selectedRecentIdx >= 0 && selectedRecentIdx < list.length) {
+        list.splice(selectedRecentIdx, 1);
+        saveRecents(list);
+        renderRecents();
+      }
+      document.getElementById('cosDetailScreen').classList.remove('open');
     });
 
     function renderContacts(filter = '') {
@@ -2981,11 +4791,9 @@
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        if (callState !== 'idle') return;
         const target = btn.getAttribute('data-tab');
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('tab-' + target).classList.add('active');
+        activateTab(target);
       });
     });
 
@@ -3183,7 +4991,7 @@
         if (callState !== 'invalid') return;
 
         const mode = cfg.invalidMode || 'sit_tone';
-        const failLabel = detectIsAndroid() ? 'Không thể kết nối' : 'cuộc gọi thất bại';
+        const failLabel = (detectIsAndroid() || detectIsColorOS()) ? 'Không thể kết nối' : 'cuộc gọi thất bại';
 
         // Option 1: Custom recorded carrier audio (.mp3/.m4a/.wav)
         if (mode === 'custom_audio' && customInvalidAudioUrl) {
@@ -3266,6 +5074,7 @@
 
       if (callState !== 'idle') return;
       ensureAudioCtx();
+      closeAllFloatingSheets();
 
       // Auto-enter fullscreen on call gesture if enabled (looks like a real native phone call)
       if (cfg.autoFullscreen !== false && !isFullscreenActive() && !isStandalonePWA() && supportsFullscreenAPI()) {
@@ -3287,9 +5096,15 @@
       const contactName = contactsMap.get(cleanNum) || '';
       const formatted = formatPhoneNumber(cleanNum);
 
-      document.getElementById('callCalleeName').textContent = contactName || formatted;
-      document.getElementById('callCalleeSub').textContent = contactName ? formatted : 'di động';
-      document.getElementById('callStatusText').textContent = detectIsAndroid() ? 'Đang gọi...' : 'đang gọi...';
+      if (detectIsColorOS()) {
+        document.getElementById('callCalleeName').textContent = contactName || '-';
+        document.getElementById('callCalleeSub').textContent = `${formatted} Việt Nam`;
+        document.getElementById('callStatusText').textContent = 'Đang chờ...';
+      } else {
+        document.getElementById('callCalleeName').textContent = contactName || formatted;
+        document.getElementById('callCalleeSub').textContent = contactName ? formatted : 'di động';
+        document.getElementById('callStatusText').textContent = detectIsAndroid() ? 'Đang gọi...' : 'đang gọi...';
+      }
       document.getElementById('incallDigits').textContent = '';
 
       const callId = genCallId();
@@ -3314,7 +5129,7 @@
 
       noAnswerTimeout = setTimeout(() => {
         if (callState === 'calling') {
-          endCallUI('không có phản hồi', true, 'no_answer');
+          endCallUI(detectIsColorOS() ? 'Không có phản hồi' : 'không có phản hồi', true, 'no_answer');
         }
       }, 32000);
 
@@ -3353,9 +5168,9 @@
           if (msg.type === 'ANSWERED') {
             onCallAnswered();
           } else if (msg.type === 'REJECTED') {
-            endCallUI('người dùng bận', true, 'rejected');
+            endCallUI(detectIsColorOS() ? 'Người dùng bận' : 'người dùng bận', true, 'rejected');
           } else if (msg.type === 'HANGUP') {
-            endCallUI('cuộc gọi kết thúc', false, 'ended');
+            endCallUI(detectIsColorOS() ? 'Cuộc gọi kết thúc' : 'cuộc gọi kết thúc', false, 'ended');
           }
         });
       } catch {}
@@ -3375,7 +5190,7 @@
           });
           activeMediaCall.on('close', () => {
             if (callState === 'connected') {
-              endCallUI('cuộc gọi kết thúc', false, 'ended');
+              endCallUI(detectIsColorOS() ? 'Cuộc gọi kết thúc' : 'cuộc gọi kết thúc', false, 'ended');
             }
           });
         }
@@ -3390,15 +5205,19 @@
 
     document.getElementById('iosCallBtn').addEventListener('click', () => startOutgoingCall());
     document.getElementById('andCallBtn').addEventListener('click', () => startOutgoingCall());
+    document.getElementById('cosCallBtn').addEventListener('click', () => startOutgoingCall());
     document.getElementById('iosEndBtn').addEventListener('click', () => endCallUI('cuộc gọi kết thúc'));
     document.getElementById('andEndBtn').addEventListener('click', () => endCallUI('cuộc gọi kết thúc'));
-    document.getElementById('incallEndBtn').addEventListener('click', () => endCallUI('cuộc gọi kết thúc'));
+    document.getElementById('cosEndBtn').addEventListener('click', () => endCallUI('Cuộc gọi kết thúc'));
+    document.getElementById('incallEndBtn').addEventListener('click', () => endCallUI(detectIsColorOS() ? 'Cuộc gọi kết thúc' : 'cuộc gọi kết thúc'));
 
     function syncCallButtonStates() {
       document.getElementById('iosMuteBtn').classList.toggle('active', isMuted);
       document.getElementById('andMuteBtn').classList.toggle('active', isMuted);
+      document.getElementById('cosMuteBtn').classList.toggle('active', isMuted);
       document.getElementById('iosSpeakerBtn').classList.toggle('active', isSpeaker);
       document.getElementById('andSpeakerBtn').classList.toggle('active', isSpeaker);
+      document.getElementById('cosSpeakerBtn').classList.toggle('active', isSpeaker);
     }
 
     function toggleMute() {
@@ -3424,19 +5243,28 @@
 
     document.getElementById('iosMuteBtn').addEventListener('click', toggleMute);
     document.getElementById('andMuteBtn').addEventListener('click', toggleMute);
+    document.getElementById('cosMuteBtn').addEventListener('click', toggleMute);
     document.getElementById('iosSpeakerBtn').addEventListener('click', toggleSpeaker);
     document.getElementById('andSpeakerBtn').addEventListener('click', toggleSpeaker);
+    document.getElementById('cosSpeakerBtn').addEventListener('click', toggleSpeaker);
     document.getElementById('iosIncallKeypadBtn').addEventListener('click', () => toggleIncallKeypad(true));
     document.getElementById('andIncallKeypadBtn').addEventListener('click', () => toggleIncallKeypad(true));
+    document.getElementById('cosIncallKeypadBtn').addEventListener('click', () => toggleIncallKeypad(true));
+    document.getElementById('cosRecBtn').addEventListener('click', (e) => {
+      e.currentTarget.classList.toggle('active');
+    });
     document.getElementById('incallHideBtn').addEventListener('click', () => toggleIncallKeypad(false));
 
     // ================= SECRET CONFIG MODAL LOGIC =================
     async function openSecretModal() {
+      if (callState !== 'idle') return;
       document.getElementById('cfgRoom').value = cfg.room;
       document.getElementById('cfgTheme').value = cfg.theme;
       document.getElementById('cfgColorScheme').value = cfg.colorScheme || 'light';
+      document.getElementById('cfgFocusLock').checked = cfg.focusLock !== false;
       document.getElementById('cfgAutoFullscreen').checked = cfg.autoFullscreen !== false;
       document.getElementById('cfgFullscreenStatusBar').checked = cfg.showFsStatusBar !== false;
+      document.getElementById('cfgShowFsFloatBtn').checked = !!cfg.showFsFloatBtn;
       document.getElementById('cfgValidation').value = cfg.validation || 'vn_standard';
       document.getElementById('cfgInvalidMode').value = cfg.invalidMode || 'sit_tone';
       document.getElementById('cfgDemo').checked = !!cfg.demoMode;
@@ -3450,7 +5278,20 @@
         : 'Chưa nạp file ghi âm riêng (đang dùng âm tổng đài tích hợp).';
 
       document.getElementById('secretModal').classList.add('open');
+      renderDeviceDetectBox();
+      refreshHighEntropyDevice();
     }
+
+    document.getElementById('cfgTheme').addEventListener('change', renderDeviceDetectBox);
+    document.getElementById('btnApplyRecommendedTheme').addEventListener('click', () => {
+      document.getElementById('cfgTheme').value = detectedDevice.recommendedTheme;
+      renderDeviceDetectBox();
+    });
+    document.getElementById('btnClearRecentsInCfg').addEventListener('click', () => {
+      saveRecents([]);
+      renderRecents();
+      document.getElementById('fsStatusText').textContent = 'Đã xóa toàn bộ lịch sử cuộc gọi gần đây.';
+    });
 
     document.getElementById('btnToggleFullscreen').addEventListener('click', () => {
       if (isFullscreenActive()) {
@@ -3495,8 +5336,10 @@
         room: sanitizeRoom(document.getElementById('cfgRoom').value),
         theme: document.getElementById('cfgTheme').value,
         colorScheme: document.getElementById('cfgColorScheme').value,
+        focusLock: document.getElementById('cfgFocusLock').checked,
         autoFullscreen: document.getElementById('cfgAutoFullscreen').checked,
         showFsStatusBar: document.getElementById('cfgFullscreenStatusBar').checked,
+        showFsFloatBtn: document.getElementById('cfgShowFsFloatBtn').checked,
         validation: document.getElementById('cfgValidation').value,
         invalidMode: document.getElementById('cfgInvalidMode').value,
         demoMode: document.getElementById('cfgDemo').checked,
@@ -3521,11 +5364,15 @@
       location.href = `./receiver.html?room=${encodeURIComponent(room)}`;
     });
 
-    // Long press top-left corner 3s as backup
+    // Long press top-left corner 4s as backup (disabled during active call so accidental grip cannot expose config)
     let cornerTimer = null;
     const secretCorner = document.getElementById('secretCorner');
     secretCorner.addEventListener('pointerdown', () => {
-      cornerTimer = setTimeout(openSecretModal, 3000);
+      if (callState !== 'idle') return;
+      const delay = cfg.focusLock !== false ? 4000 : 3000;
+      cornerTimer = setTimeout(() => {
+        if (callState === 'idle') openSecretModal();
+      }, delay);
     });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
       secretCorner.addEventListener(ev, () => {
@@ -3539,6 +5386,7 @@
     setInterval(updateIosStatusClock, 1000);
     initBatteryMonitor();
     applyAppearance();
+    refreshHighEntropyDevice();
     updateDialDisplay();
     renderRecents();
     renderContacts();

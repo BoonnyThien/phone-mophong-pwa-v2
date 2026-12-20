@@ -45,4 +45,63 @@
   - `receiver.html` behavioral simulation (`INCOMING`, `answerBtn`, concurrent `INVALID_DIAL` isolation + dedup, `HANGUP` duration, `call.on('close')` missed log, HTML escape): ALL PASSED
   - `index.html` behavioral simulation (XSS contact, answered + 15s duration + detail sheet, invalid number, rejected, canceled): ALL PASSED
 
+## Commit Log Backfill (up to `939a2a6`)
+| Commit | Timestamp | Branch | Message | Files Changed | Rollback |
+|---|---|---|---|---|---|
+| `f9da7f6` | `2026-12-20` | `main` | `chore: initial baseline import (phone-mophong-pwa-v2)` | Initial project files | — |
+| `b5cfa4b` | `2026-12-20T13:50:13+07:00` | `feat/accurate-call-logs` | `feat: upgrade call-log accuracy, persistence, and HTML escaping` | `.gitignore`, `SESSION_LOG.md`, `_headers`, `index.html`, `receiver.html`, `sw.js` | `git revert b5cfa4b` |
+| `6ee5d6d` | `2026-12-20T13:50:24+07:00` | `feat/accurate-call-logs` | `docs: finalize SESSION_LOG with checkpoint b5cfa4b` | `SESSION_LOG.md` | `git revert 6ee5d6d` |
+| `76e1add` | `2026-12-20T13:50:24+07:00` | `main` | `merge: feat/accurate-call-logs into main` | Merge commit | `git revert -m 1 76e1add` |
+| `1a30e91` | `2026-12-20T14:00:21+07:00` | `main` | `ci: deploy PWA to GitHub Pages (#1)` | `.github/workflows/deploy-pages.yml` | `git revert 1a30e91` |
+| `c122e92` | `2026-12-20T14:11:06+07:00` | `main` | `Add GitHub Actions workflow for static site deployment` | `.github/workflows/static.yml` | `git revert c122e92` |
+| `d40ff7c` | `2026-12-20T14:15:46+07:00` | `main` | `Document live PWA usage (#2)` | `README.md` | `git revert d40ff7c` |
+| `3b3f4a6` | `2026-12-20T20:41:29+07:00` | `main` | `feat(ui): redesign iOS 26 Liquid Glass keypad and add fullscreen mode` | `index.html`, `manifest.json`, `sw.js` | `git revert 3b3f4a6` |
+| `262c513` | `2026-12-20T21:16:18+07:00` | `main` | `fix(ios): remove white top status bar strip during active calls` | `index.html`, `sw.js` | `git revert 262c513` |
+| `939a2a6` | `2026-12-20T21:36:49+07:00` | `main` | `fix(ui): lower dialpad layout for balance and eliminate top glare on call screen` | `index.html`, `manifest.json`, `sw.js` | `git revert 939a2a6` |
+| `27685d9` | `2026-12-20T22:57:00+07:00` | `feat/device-detect-coloros-focus-lock` | `feat(ui): add device detection, ColorOS theme, and focus lock` | `index.html`, `sw.js`, `SESSION_LOG.md` | `git revert 27685d9` |
+| `fcc96b0` | `2026-12-20T22:57:30+07:00` | `feat/device-detect-coloros-focus-lock` | `docs: record checkpoint 27685d9 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert fcc96b0` |
+| `df2c501` | `2026-12-20T23:02:00+07:00` | `feat/device-detect-coloros-focus-lock` | `docs: add detailed manual test guide (40 test cases)` | `MANUAL_TEST_GUIDE.md` | `git revert df2c501` |
+
+## 2026-12-20T23:02:30+07:00 — Manual Test Guide Added
+- **Status:** `COMPLETED` (on feature branch `feat/device-detect-coloros-focus-lock`; awaiting merge/push decision for `main`)
+- **Branch:** `feat/device-detect-coloros-focus-lock`
+- **Rollback Commit:** `939a2a6` (`main` baseline)
+- **Feature Checkpoint Commit:** `27685d9`
+- **Docs Checkpoint Commit:** `df2c501`
+- **Rollback Commands:**
+  - Reset branch to `main` baseline: `git reset --hard 939a2a6`
+  - Revert manual test guide only: `git revert df2c501`
+- **Modified/Created Files:** `MANUAL_TEST_GUIDE.md`, `SESSION_LOG.md`
+- **Summary:** Created `MANUAL_TEST_GUIDE.md` with 40 structured manual test cases (TC-01 to TC-40) covering device detection & theme recommendation (OPPO/iPhone/OnePlus/realme/Android), ColorOS UI matched against `Templet/` screenshots, iOS/Android regression, Focus Lock & anti-distraction hardening, two-device WebRTC call & invalid-number SIT/custom audio flows, XSS/CSV export/SW `phone-app-v2.5`, bug report template, and sign-off table. Verified against actual labels in `index.html` and `receiver.html`.
+- **Note:** Follow-up commit immediately after `df2c501` only records commits `fcc96b0` and `df2c501` in `SESSION_LOG.md`.
+
+## 2026-12-20T22:57:30+07:00 — Device Detection, ColorOS UI & Focus Lock Complete
+- **Status:** `COMPLETED` (on feature branch `feat/device-detect-coloros-focus-lock`; awaiting user decision to merge/push to `main`)
+- **Branch:** `feat/device-detect-coloros-focus-lock`
+- **Rollback Commit:** `939a2a6` (`main` baseline)
+- **Checkpoint Commit:** `27685d9`
+- **Rollback Commands:**
+  - Reset feature branch to `main` baseline: `git reset --hard 939a2a6`
+  - Revert feature commit only: `git revert 27685d9`
+- **Modified/Created Files:** `index.html`, `sw.js`, `SESSION_LOG.md`, `~/.gemini/config/plugins/always-progress-log/rules/AGENTS.md`
+- **Changes:**
+  - **Device detection & recommendation (`index.html`):** Added synchronous `detectDeviceProfile()` + async `navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion'])` (`refreshHighEntropyDevice()`) with UA-matched `localStorage` caching (`phone_sim_device_cache_v1`). Default `cfg.theme` is now `'auto'` (`OPPO`/`OnePlus`/`realme` → `coloros`, `iPhone`/`iPad` → `ios`, other `Android` → `android`). Supports `CPHxxxx` and China OPPO codes (`PEEM00`, `PJT110`, etc.). Added detected device card inside `*#00#` showing match status, mismatch warning if manually set to wrong OS skin, and one-tap **Áp dụng đề xuất** button.
+  - **OPPO ColorOS UI (`index.html`):** Built `body.theme-coloros` (light & dark tokens) matching `Templet/` reference screenshots:
+    - `Cuộc gọi` header with `Tất cả | Bị nhỡ` segmented toggle, live call log rows with `VoLTE`/`HD`/recording badges + `(i)` button, collapsible floating dialpad sheet with Vietnamese T9 labels (`AĂÂBC`, `DĐEÊF`, `MNOÔƠ`, `TUƯV`) and voicemail icon on `1`, green circular call button, and 2-tab bottom nav (`Cuộc gọi`, `Danh bạ`).
+    - Warm bronze-brown active call screen with 3×3 translucent glass button grid (`Sẵn sàng ghi`, `Giữ máy`, `Thêm cuộc gọi`, `Tắt tiếng`, `Cuộc gọi video`, AI `Tóm tắt` ring, `Loa`, red `Kết thúc`, `Bàn phím quay số`).
+    - Full-screen ColorOS Call Detail view with avatar, `Gọi`/`Nhắn tin`/`Video` cards, `Nhật ký cuộc gọi` history card with `VoLTE`/`HD` badges, and `Xóa mục này`.
+    - Clean ColorOS fullscreen status bar (`VoLTE`, WiFi, signal, pill battery).
+  - **Focus Lock & Anti-Distraction (`index.html`):** Added `focusLock: true` and `showFsFloatBtn: false` defaults. Hidden floating `Toàn màn hình` pill by default (toggleable inside `*#00#`). Removed browser `title="..."` tooltips and native `confirm()` popup (replaced with in-app `#confirmClearSheet` when unlocked, plus clear button inside `*#00#`). Blocked `dragstart`, `gesturechange`/`gestureend`, `selectstart` outside inputs, multi-touch pinch zoom, and `Ctrl/Cmd` zoom shortcuts. Locked tab switching and secret corner trigger during active calls, extended secret corner hold to 4s, required triple-tap on status bar to exit fullscreen when locked, and auto-closed all floating sheets when starting a call.
+  - **Service Worker (`sw.js`):** Bumped `CACHE_NAME` from `phone-app-v2.4` to `phone-app-v2.5`.
+  - **Global Agy Rule (`~/.gemini/config/plugins/always-progress-log/rules/AGENTS.md`):** Updated rule to mandate logging **every commit** in `SESSION_LOG.md` (with backfill of prior unlogged commits, exact SHA, message, files, verification, and rollback command).
+- **Note:** Follow-up commit immediately after `27685d9` only updates this `SESSION_LOG.md` entry with checkpoint hash `27685d9` (a commit cannot embed its own SHA). Untracked `Templet/` reference screenshots were intentionally left untouched and uncommitted.
+- **Verification Results:**
+  - `manifest.json` JSON parse & `sw.js` syntax + `phone-app-v2.5` + 7 local assets verified: OK
+  - `index.html` CSS brace balance & inline JS syntax (`vm.Script`) + `receiver.html` inline JS syntax: OK
+  - `index.html` DOM ID audit: 182 `getElementById` refs matched across 118 unique IDs, 0 duplicates: OK
+  - Anti-distraction check: 0 native `confirm`/`alert`/`prompt` calls, 0 `title="..."` tooltip attrs, `focusLock: true`, `showFsFloatBtn: false`, `theme: 'auto'`: OK
+  - `detectDeviceProfile()` unit tests: 16/16 PASSED (iPhone, iPadOS, OPPO HeyTap UA, OPPO Chrome frozen UA + Client Hint `CPH2607`, OPPO China `PJT110`/`PEEM00`, OPPO Reno, OnePlus, realme, Samsung, Xiaomi, vivo, Pixel, frozen Android, Desktop, ColorOS WebView)
+  - Behavioral simulations: OPPO auto-ColorOS + XSS escape + ColorOS detail sheet, mismatch warning on OPPO with `theme: 'ios'`, iPhone auto-iOS, focus-lock defaults: ALL PASSED
+  - Re-check after sentence-casing ColorOS call status strings: `OK: index.html JS syntax valid`
+
 
