@@ -18,7 +18,7 @@
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
 
-      /* Light theme (iOS) */
+      /* Light theme (iOS 26 Liquid Glass) */
       --bg-main: #ffffff;
       --text-main: #000000;
       --text-sub: #8e8e93;
@@ -26,15 +26,25 @@
       --row-border: #ececef;
       --row-active: #f2f2f7;
       --input-bg: #efeff4;
-      --tabbar-bg: rgba(249, 249, 249, 0.94);
-      --tabbar-border: #d1d1d6;
+      --tabbar-bg: rgba(255, 255, 255, 0.88);
+      --tabbar-border: rgba(0, 0, 0, 0.045);
+      --tabbar-shadow: 0 10px 30px rgba(0, 0, 0, 0.075), 0 2px 8px rgba(0, 0, 0, 0.04), inset 0 1px 1px rgba(255, 255, 255, 0.95);
+      --tab-inactive: #1c1c1e;
+      --tab-active-pill: rgba(120, 120, 128, 0.14);
+      --tab-active-pill-inset: inset 0 1px 0 rgba(255, 255, 255, 0.65);
       --ios-blue: #007aff;
-      --ios-green: #34c759;
+      --ios-green: #30d158;
+      --ios-green-shadow: 0 8px 22px rgba(48, 209, 88, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.28);
       --ios-red: #ff3b30;
-      --ios-key-bg: #e5e5ea;
-      --ios-key-active: #c7c7cc;
+      --ios-key-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.99) 0%, rgba(248, 248, 250, 0.94) 100%);
+      --ios-key-border: rgba(0, 0, 0, 0.032);
+      --ios-key-shadow: 0 10px 26px rgba(0, 0, 0, 0.068), 0 2px 6px rgba(0, 0, 0, 0.035), inset 0 1.5px 1px rgba(255, 255, 255, 1);
+      --ios-key-active: #e5e5ea;
       --ios-bs-fill: #d1d1d6;
       --ios-bs-x: #1c1c1e;
+      --fs-pill-bg: rgba(255, 255, 255, 0.9);
+      --fs-pill-border: rgba(0, 0, 0, 0.07);
+      --fs-pill-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 
       /* Light theme (Android Material You) */
       --and-bg: #ffffff;
@@ -61,15 +71,25 @@
       --row-border: #1c1c1e;
       --row-active: #1c1c1e;
       --input-bg: #1c1c1e;
-      --tabbar-bg: rgba(22, 22, 24, 0.94);
-      --tabbar-border: #2c2c2e;
+      --tabbar-bg: rgba(34, 34, 38, 0.84);
+      --tabbar-border: rgba(255, 255, 255, 0.12);
+      --tabbar-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --tab-inactive: #f2f2f7;
+      --tab-active-pill: rgba(255, 255, 255, 0.16);
+      --tab-active-pill-inset: inset 0 1px 0 rgba(255, 255, 255, 0.18);
       --ios-blue: #0a84ff;
       --ios-green: #30d158;
+      --ios-green-shadow: 0 8px 22px rgba(48, 209, 88, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.22);
       --ios-red: #ff453a;
-      --ios-key-bg: #333333;
-      --ios-key-active: #5a5a5e;
+      --ios-key-bg: linear-gradient(180deg, rgba(58, 58, 62, 0.9) 0%, rgba(42, 42, 46, 0.84) 100%);
+      --ios-key-border: rgba(255, 255, 255, 0.1);
+      --ios-key-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --ios-key-active: rgba(98, 98, 104, 0.94);
       --ios-bs-fill: #5a5a5e;
       --ios-bs-x: #000000;
+      --fs-pill-bg: rgba(36, 36, 40, 0.86);
+      --fs-pill-border: rgba(255, 255, 255, 0.14);
+      --fs-pill-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
 
       --and-bg: #121316;
       --and-surface: #1e2026;
@@ -116,14 +136,154 @@
     .app-shell {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       background: var(--bg-main);
       padding-top: var(--safe-top);
       padding-bottom: var(--safe-bottom);
     }
+    body.is-fullscreen.show-fs-statusbar .app-shell {
+      padding-top: max(var(--safe-top), 46px);
+    }
     body.theme-android .app-shell {
       background: var(--and-bg);
+    }
+
+    /* ================= FULLSCREEN SIMULATED iOS STATUS BAR ================= */
+    .ios-status-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 46px;
+      padding: 12px 24px 0 28px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 160;
+      color: var(--text-main);
+      pointer-events: auto;
+      transition: color 0.18s ease;
+    }
+    body.is-fullscreen.show-fs-statusbar .ios-status-bar {
+      display: flex;
+    }
+    body.in-call .ios-status-bar {
+      color: #ffffff;
+    }
+    .ios-status-time {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .ios-status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ios-battery {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      margin-left: 1px;
+    }
+    .ios-battery-body {
+      position: relative;
+      width: 27px;
+      height: 13.5px;
+      border-radius: 4.5px;
+      background: rgba(120, 120, 128, 0.32);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    body.in-call .ios-battery-body,
+    body.dark-mode .ios-battery-body {
+      background: rgba(255, 255, 255, 0.28);
+    }
+    .ios-battery-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 70%;
+      background: #ffcc00;
+      border-radius: 3.5px 0 0 3.5px;
+      transition: width 0.3s ease, background-color 0.2s ease;
+    }
+    .ios-battery-fill.level-normal {
+      background: currentColor;
+    }
+    .ios-battery-fill.level-charging {
+      background: #34c759;
+    }
+    .ios-battery-fill.level-low {
+      background: #ff3b30;
+    }
+    .ios-battery-fill.level-yellow {
+      background: #facc15;
+    }
+    .ios-battery-text {
+      position: relative;
+      z-index: 1;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      line-height: 1;
+      color: #000000;
+    }
+    .ios-battery-body.text-invert .ios-battery-text {
+      color: #ffffff;
+    }
+    body.dark-mode .ios-battery-body.text-invert .ios-battery-text,
+    body.in-call .ios-battery-body.text-invert .ios-battery-text {
+      color: #000000;
+    }
+    .ios-battery-cap {
+      width: 1.8px;
+      height: 4.5px;
+      border-radius: 0 2px 2px 0;
+      background: currentColor;
+      opacity: 0.45;
+    }
+
+    /* ================= FLOATING FULLSCREEN ENTRY BUTTON (HIDDEN IN FULLSCREEN/PWA) ================= */
+    .fs-entry-btn {
+      position: fixed;
+      top: calc(var(--safe-top) + 12px);
+      right: 14px;
+      z-index: 150;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--fs-pill-border);
+      background: var(--fs-pill-bg);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      box-shadow: var(--fs-pill-shadow);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: -0.1px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+    .fs-entry-btn:active {
+      transform: scale(0.95);
+    }
+    body.is-fullscreen .fs-entry-btn,
+    body.is-standalone .fs-entry-btn,
+    body.is-immersive .fs-entry-btn,
+    body.in-call .fs-entry-btn {
+      display: none !important;
     }
 
     /* Invisible secret trigger zone (long press 3s top-left) */
@@ -131,9 +291,9 @@
       position: fixed;
       top: 0;
       left: 0;
-      width: 56px;
+      width: 64px;
       height: 56px;
-      z-index: 40;
+      z-index: 170;
     }
 
     .tab-content {
@@ -147,23 +307,28 @@
       display: flex;
     }
 
-    /* ================= DIALPAD (iOS) ================= */
+    /* ================= DIALPAD (iOS 26 LIQUID GLASS) ================= */
     .ios-keypad-view {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 12px 24px 16px;
+      padding: 8px 20px 14px;
+      max-width: 440px;
+      width: 100%;
+      margin: 0 auto;
     }
 
     .number-display-wrap {
-      min-height: 92px;
+      flex: 1;
+      min-height: 82px;
+      max-height: 170px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 0 12px;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
 
     .number-display {
@@ -200,16 +365,22 @@
 
     .ios-grid {
       display: grid;
-      grid-template-columns: repeat(3, 78px);
-      gap: 15px 24px;
+      grid-template-columns: repeat(3, 80px);
+      gap: 17px 26px;
       justify-content: center;
       margin: 0 auto;
     }
 
-    @media (max-height: 700px) {
+    @media (max-height: 740px) {
       .ios-grid {
-        grid-template-columns: repeat(3, 70px);
-        gap: 11px 20px;
+        grid-template-columns: repeat(3, 74px);
+        gap: 13px 22px;
+      }
+    }
+    @media (max-height: 660px) {
+      .ios-grid {
+        grid-template-columns: repeat(3, 66px);
+        gap: 10px 18px;
       }
     }
     @media (max-width: 360px) {
@@ -220,22 +391,28 @@
     }
 
     .ios-key {
-      width: 78px;
-      height: 78px;
+      width: 80px;
+      height: 80px;
       border-radius: 50%;
-      border: none;
+      border: 1px solid var(--ios-key-border);
       background: var(--ios-key-bg);
+      box-shadow: var(--ios-key-shadow);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background-color 0.08s ease;
+      transition: background-color 0.09s ease, transform 0.09s ease, box-shadow 0.09s ease;
       color: var(--text-main);
       padding: 0;
     }
-    @media (max-height: 700px) {
-      .ios-key { width: 70px; height: 70px; }
+    @media (max-height: 740px) {
+      .ios-key { width: 74px; height: 74px; }
+    }
+    @media (max-height: 660px) {
+      .ios-key { width: 66px; height: 66px; }
     }
     @media (max-width: 360px) {
       .ios-key { width: 68px; height: 68px; }
@@ -243,49 +420,70 @@
 
     .ios-key:active, .ios-key.pressed {
       background: var(--ios-key-active);
+      transform: scale(0.95);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
     }
 
     .ios-key .digit {
-      font-size: 34px;
+      font-size: 36px;
       font-weight: 400;
       line-height: 1;
       letter-spacing: -0.5px;
     }
+    @media (max-height: 660px) {
+      .ios-key .digit { font-size: 31px; }
+    }
     .ios-key .digit.star {
-      font-size: 42px;
-      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
     }
     .ios-key .digit.hash {
-      font-size: 32px;
+      font-size: 33px;
+      font-weight: 400;
+      line-height: 1;
     }
     .ios-key .letters {
       font-size: 10px;
       font-weight: 700;
-      letter-spacing: 1.6px;
-      margin-top: 2px;
+      letter-spacing: 2px;
+      margin-top: 3px;
+      padding-left: 2px;
       color: var(--text-main);
       min-height: 12px;
+      line-height: 1.1;
     }
     .ios-key .letters.plus {
-      font-size: 14px;
-      font-weight: 500;
+      font-size: 16px;
+      font-weight: 700;
       letter-spacing: 0;
-      margin-top: 0;
+      padding-left: 0;
+      margin-top: 1px;
+      line-height: 0.9;
     }
 
     .ios-action-row {
       display: grid;
-      grid-template-columns: repeat(3, 78px);
-      gap: 0 24px;
+      grid-template-columns: repeat(3, 80px);
+      gap: 0 26px;
       justify-content: center;
       align-items: center;
-      margin: 16px auto 6px;
+      margin: 18px auto 12px;
     }
-    @media (max-height: 700px) {
+    @media (max-height: 740px) {
       .ios-action-row {
-        grid-template-columns: repeat(3, 70px);
-        gap: 0 20px;
-        margin-top: 12px;
+        grid-template-columns: repeat(3, 74px);
+        gap: 0 22px;
+        margin: 14px auto 8px;
+      }
+    }
+    @media (max-height: 660px) {
+      .ios-action-row {
+        grid-template-columns: repeat(3, 66px);
+        gap: 0 18px;
+        margin: 10px auto 4px;
       }
     }
     @media (max-width: 360px) {
@@ -297,26 +495,30 @@
 
     .ios-call-btn {
       grid-column: 2;
-      width: 78px;
-      height: 78px;
+      width: 80px;
+      height: 80px;
       border-radius: 50%;
       border: none;
       background: var(--ios-green);
+      box-shadow: var(--ios-green-shadow);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.08s ease, filter 0.08s ease;
+      transition: transform 0.09s ease, filter 0.09s ease;
     }
-    @media (max-height: 700px) {
-      .ios-call-btn { width: 70px; height: 70px; }
+    @media (max-height: 740px) {
+      .ios-call-btn { width: 74px; height: 74px; }
+    }
+    @media (max-height: 660px) {
+      .ios-call-btn { width: 66px; height: 66px; }
     }
     @media (max-width: 360px) {
       .ios-call-btn { width: 68px; height: 68px; }
     }
     .ios-call-btn:active {
-      filter: brightness(0.9);
-      transform: scale(0.96);
+      filter: brightness(0.92);
+      transform: scale(0.95);
     }
 
     .ios-backspace-btn {
@@ -660,48 +862,96 @@
       user-select: text;
     }
 
-    /* ================= BOTTOM TAB BAR ================= */
+    /* ================= BOTTOM TAB BAR (iOS 26 FLOATING LIQUID GLASS PILL) ================= */
+    .tab-bar-wrap {
+      padding: 6px 14px 16px;
+      display: flex;
+      justify-content: center;
+      background: transparent;
+      flex-shrink: 0;
+    }
+    body.theme-android .tab-bar-wrap {
+      padding: 0;
+      display: block;
+    }
+
     .tab-bar {
-      height: 54px;
-      border-top: 0.5px solid var(--tabbar-border);
+      height: 62px;
+      width: 100%;
+      max-width: 386px;
+      border-radius: 31px;
+      border: 1px solid var(--tabbar-border);
       background: var(--tabbar-bg);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      box-shadow: var(--tabbar-shadow);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
       display: flex;
       align-items: center;
-      justify-content: space-around;
-      padding: 4px 2px 2px;
+      justify-content: space-between;
+      padding: 4px;
+      gap: 2px;
     }
     body.theme-android .tab-bar {
       height: 64px;
+      max-width: none;
+      border-radius: 0;
+      box-shadow: none;
       background: var(--and-tab-bg);
-      border-top: none;
+      border: none;
       padding: 6px 8px;
+      gap: 0;
     }
 
     .tab-btn {
       flex: 1;
+      min-width: 0;
       border: none;
+      border-radius: 27px;
       background: transparent;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      color: var(--text-sub);
+      gap: 2px;
+      color: var(--tab-inactive);
       cursor: pointer;
       height: 100%;
+      padding: 0 2px;
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.1s ease;
+    }
+    .tab-btn:active {
+      transform: scale(0.96);
     }
     .tab-btn.active {
+      background: var(--tab-active-pill);
+      box-shadow: var(--tab-active-pill-inset);
       color: var(--ios-blue);
+    }
+    .tab-btn .tab-icon-wrap {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .tab-btn span {
       font-size: 10px;
       font-weight: 500;
-      letter-spacing: 0.1px;
+      letter-spacing: -0.15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      line-height: 1.15;
+    }
+    .tab-btn.active span {
+      font-weight: 600;
     }
 
     body.theme-android .tab-btn {
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
       color: var(--and-sub);
       gap: 4px;
     }
@@ -713,12 +963,14 @@
       align-items: center;
       justify-content: center;
     }
+    body.theme-android .tab-btn.active {
+      background: transparent;
+      box-shadow: none;
+      color: var(--and-text);
+    }
     body.theme-android .tab-btn.active .tab-icon-wrap {
       background: var(--and-tab-pill);
       color: var(--and-tab-pill-text);
-    }
-    body.theme-android .tab-btn.active {
-      color: var(--and-text);
     }
     body.theme-android .tab-btn span {
       font-size: 12px;
@@ -884,10 +1136,11 @@
       width: 74px;
       height: 74px;
       border-radius: 50%;
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 8px 20px rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
       color: #ffffff;
       display: flex;
       align-items: center;
@@ -899,9 +1152,14 @@
       .call-circle-btn { width: 66px; height: 66px; }
     }
     .call-circle-btn:active { transform: scale(0.94); }
-    .call-circle-btn.active { background: #ffffff; color: #111111; }
+    .call-circle-btn.active { background: #ffffff; color: #111111; border-color: rgba(255,255,255,0.8); }
     .call-circle-btn.dimmed { opacity: 0.42; }
-    .call-circle-btn.end-btn { background: #ff3b30; color: #ffffff; }
+    .call-circle-btn.end-btn {
+      background: #ff3b30;
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 8px 22px rgba(255, 59, 48, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
     .call-ctrl-label {
       font-size: 13px;
       font-weight: 400;
@@ -1030,6 +1288,45 @@
       padding: 10px;
     }
 
+    /* ================= iOS SAFARI FULLSCREEN GUIDE SHEET ================= */
+    .ios-guide-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .ios-guide-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--input-bg);
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+    .ios-guide-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ios-blue);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .ios-guide-note {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
     /* ================= SECRET CONFIG MODAL (*#00# + CALL) ================= */
     .secret-modal {
       position: fixed;
@@ -1147,6 +1444,39 @@
 <body>
   <div class="secret-corner" id="secretCorner"></div>
 
+  <!-- Realistic iOS Status Bar (shown automatically in Fullscreen mode when OS status bar is hidden) -->
+  <div class="ios-status-bar" id="iosStatusBar" title="Chạm đúp để thoát Toàn màn hình">
+    <span class="ios-status-time" id="statusTime">19:59</span>
+    <div class="ios-status-right">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true">
+        <rect x="0.5" y="7.5" width="3" height="4.5" rx="1"/>
+        <rect x="5" y="5.5" width="3" height="6.5" rx="1"/>
+        <rect x="9.5" y="3" width="3" height="9" rx="1" opacity="0.32"/>
+        <rect x="14" y="0.5" width="3" height="11.5" rx="1" opacity="0.32"/>
+      </svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+        <path d="M8 9.2a1.35 1.35 0 110 2.7 1.35 1.35 0 010-2.7z" fill="currentColor"/>
+        <path d="M4.8 7.5a4.6 4.6 0 016.4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M2.1 4.8a8.4 8.4 0 0111.8 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <div class="ios-battery" aria-hidden="true">
+        <div class="ios-battery-body" id="statusBatteryBody">
+          <div class="ios-battery-fill level-yellow" id="statusBatteryFill" style="width:70%;"></div>
+          <span class="ios-battery-text" id="statusBatteryText">70</span>
+        </div>
+        <div class="ios-battery-cap"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unobtrusive Fullscreen Entry Button (auto-hides once in Fullscreen or Standalone PWA) -->
+  <button class="fs-entry-btn" id="fsEntryBtn" type="button" aria-label="Bật toàn màn hình">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>
+    </svg>
+    <span>Toàn màn hình</span>
+  </button>
+
   <div class="app-shell">
     <!-- TAB: FAVORITES -->
     <section class="tab-content" id="tab-favorites">
@@ -1235,52 +1565,87 @@
       <div class="empty-state">Thư thoại hiện không khả dụng</div>
     </section>
 
-    <!-- BOTTOM TAB BAR -->
-    <nav class="tab-bar">
-      <button class="tab-btn" data-tab="favorites" type="button">
-        <div class="tab-icon-wrap">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
-          </svg>
+    <!-- BOTTOM TAB BAR (iOS 26 FLOATING LIQUID GLASS) -->
+    <div class="tab-bar-wrap">
+      <nav class="tab-bar">
+        <button class="tab-btn" data-tab="favorites" type="button">
+          <div class="tab-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.4l2.85 5.95 6.53.91-4.75 4.56 1.15 6.48L12 17.2l-5.78 3.1 1.15-6.48-4.75-4.56 6.53-.91L12 2.4z"/>
+            </svg>
+          </div>
+          <span>Mục ưa thích</span>
+        </button>
+        <button class="tab-btn" data-tab="recents" type="button">
+          <div class="tab-icon-wrap">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm.85 5.25a.85.85 0 10-1.7 0v5.1c0 .47.38.85.85.85h4.1a.85.85 0 100-1.7h-3.25V7.25z"/>
+            </svg>
+          </div>
+          <span>Gần đây</span>
+        </button>
+        <button class="tab-btn" data-tab="contacts" type="button">
+          <div class="tab-icon-wrap">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4.2a3.3 3.3 0 110 6.6 3.3 3.3 0 010-6.6zm0 13.6a7.7 7.7 0 01-6.15-3.05c.08-2.05 4.1-3.15 6.15-3.15s6.07 1.1 6.15 3.15A7.7 7.7 0 0112 19.8z"/>
+            </svg>
+          </div>
+          <span>Danh bạ</span>
+        </button>
+        <button class="tab-btn active" data-tab="keypad" type="button">
+          <div class="tab-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="6.2" cy="4.8" r="2.15"/><circle cx="12" cy="4.8" r="2.15"/><circle cx="17.8" cy="4.8" r="2.15"/>
+              <circle cx="6.2" cy="10.4" r="2.15"/><circle cx="12" cy="10.4" r="2.15"/><circle cx="17.8" cy="10.4" r="2.15"/>
+              <circle cx="6.2" cy="16" r="2.15"/><circle cx="12" cy="16" r="2.15"/><circle cx="17.8" cy="16" r="2.15"/>
+              <circle cx="12" cy="21.2" r="2.15"/>
+            </svg>
+          </div>
+          <span>Bàn phím</span>
+        </button>
+        <button class="tab-btn" data-tab="voicemail" type="button">
+          <div class="tab-icon-wrap">
+            <svg width="24" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="7" cy="11" r="4.3"/>
+              <circle cx="19" cy="11" r="4.3"/>
+              <line x1="7" y1="15.3" x2="19" y2="15.3"/>
+            </svg>
+          </div>
+          <span>Thư thoại</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ================= iOS SAFARI FULLSCREEN GUIDE SHEET ================= -->
+  <div class="add-contact-sheet" id="iosInstallSheet">
+    <div class="add-contact-box">
+      <div class="add-contact-top">
+        <span style="width:40px;"></span>
+        <strong>Mở toàn màn hình trên iPhone</strong>
+        <button type="button" id="closeIosInstallSheet" style="font-weight:600;">Xong</button>
+      </div>
+      <p class="ios-guide-note">
+        Safari trên iPhone không cho trang web ẩn thanh địa chỉ trực tiếp. Để giống hệt ứng dụng <b>Điện thoại</b> thật (không thanh địa chỉ):
+      </p>
+      <div class="ios-guide-steps">
+        <div class="ios-guide-step">
+          <span class="ios-guide-num">1</span>
+          <span>Nhấn nút <b>Chia sẻ</b> (biểu tượng ô vuông có mũi tên lên) ở thanh dưới Safari.</span>
         </div>
-        <span>Mục ưa thích</span>
-      </button>
-      <button class="tab-btn" data-tab="recents" type="button">
-        <div class="tab-icon-wrap">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
-          </svg>
+        <div class="ios-guide-step">
+          <span class="ios-guide-num">2</span>
+          <span>Cuộn xuống chọn <b>Thêm vào Màn hình chính</b> → nhấn <b>Thêm</b>.</span>
         </div>
-        <span>Gần đây</span>
-      </button>
-      <button class="tab-btn" data-tab="contacts" type="button">
-        <div class="tab-icon-wrap">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-          </svg>
+        <div class="ios-guide-step">
+          <span class="ios-guide-num">3</span>
+          <span>Mở biểu tượng <b>Điện thoại</b> vừa tạo ngoài Màn hình chính để dùng toàn màn hình thật 100%.</span>
         </div>
-        <span>Danh bạ</span>
-      </button>
-      <button class="tab-btn active" data-tab="keypad" type="button">
-        <div class="tab-icon-wrap">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <circle cx="6" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="18" cy="5" r="2"/>
-            <circle cx="6" cy="11" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="18" cy="11" r="2"/>
-            <circle cx="6" cy="17" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="18" cy="17" r="2"/>
-            <circle cx="12" cy="22" r="2"/>
-          </svg>
-        </div>
-        <span>Bàn phím</span>
-      </button>
-      <button class="tab-btn" data-tab="voicemail" type="button">
-        <div class="tab-icon-wrap">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M18.5 6A5.5 5.5 0 0013 11.5c0 1.33.47 2.55 1.26 3.5H9.74c.79-.95 1.26-2.17 1.26-3.5a5.5 5.5 0 10-5.5 5.5h13a5.5 5.5 0 000-11zM5.5 15a3.5 3.5 0 110-7 3.5 3.5 0 010 7zm13 0a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/>
-          </svg>
-        </div>
-        <span>Thư thoại</span>
-      </button>
-    </nav>
+      </div>
+      <div class="call-detail-actions">
+        <button type="button" class="cd-btn-del" id="hideFsBtnNow" style="color:var(--ios-blue);">Ẩn nút này & dùng ngay</button>
+      </div>
+    </div>
   </div>
 
   <!-- ================= ADD CONTACT SHEET ================= -->
@@ -1463,19 +1828,33 @@
       <div class="s-field">
         <label>Giao diện hệ điều hành</label>
         <select id="cfgTheme">
+          <option value="ios">iPhone (iOS 26 Liquid Glass — Mặc định)</option>
           <option value="auto">Tự động khớp máy (iPhone / Android)</option>
-          <option value="ios">iPhone (iOS 18)</option>
           <option value="android">Android (Google Phone)</option>
         </select>
       </div>
 
       <div class="s-field">
-        <label>Chế độ Sáng / Tối (khớp theo máy)</label>
+        <label>Chế độ Sáng / Tối</label>
         <select id="cfgColorScheme">
-          <option value="auto">Tự động theo máy (Khuyên dùng)</option>
-          <option value="light">Luôn nền Sáng</option>
+          <option value="light">Nền Sáng (Giống mẫu iPhone)</option>
+          <option value="auto">Tự động theo máy</option>
           <option value="dark">Luôn nền Tối</option>
         </select>
+      </div>
+
+      <div class="s-box">
+        <div class="s-box-title">Chế độ Toàn màn hình (Giống đang gọi thật)</div>
+        <div class="s-row">
+          <span>Tự động vào Toàn màn hình khi nhấn Gọi</span>
+          <input type="checkbox" id="cfgAutoFullscreen" style="width:20px;height:20px;" />
+        </div>
+        <div class="s-row" style="margin-bottom:8px;">
+          <span>Hiện thanh trạng thái iOS khi Toàn màn hình</span>
+          <input type="checkbox" id="cfgFullscreenStatusBar" style="width:20px;height:20px;" />
+        </div>
+        <button class="s-btn s-btn-secondary s-btn-sm" id="btnToggleFullscreen" type="button">Bật / Tắt Toàn màn hình ngay</button>
+        <div class="s-status" id="fsStatusText"></div>
       </div>
 
       <div class="s-box">
@@ -1538,8 +1917,10 @@
 
     const DEFAULT_CFG = {
       room: '8888',
-      theme: 'auto',
-      colorScheme: 'auto',
+      theme: 'ios',
+      colorScheme: 'light',
+      autoFullscreen: true,
+      showFsStatusBar: true,
       validation: 'vn_standard',
       invalidMode: 'sit_tone',
       demoMode: false,
@@ -1671,12 +2052,215 @@
     function applyAppearance() {
       document.body.classList.toggle('theme-android', detectIsAndroid());
       document.body.classList.toggle('dark-mode', detectIsDark());
+      syncFullscreenUI();
       updateStatusBarTheme(callState !== 'idle');
     }
 
     if (darkMediaQuery && darkMediaQuery.addEventListener) {
       darkMediaQuery.addEventListener('change', applyAppearance);
     }
+
+    // ================= FULLSCREEN, WAKE LOCK & REALISTIC iOS STATUS BAR =================
+    let wakeLockSentinel = null;
+
+    function isStandalonePWA() {
+      return !!(
+        (window.matchMedia && (
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.matchMedia('(display-mode: fullscreen)').matches
+        )) ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function isFullscreenActive() {
+      return !!(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.msFullscreenElement
+      );
+    }
+
+    function supportsFullscreenAPI() {
+      const el = document.documentElement;
+      return !!(
+        (el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen) &&
+        (document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false)
+      );
+    }
+
+    async function acquireWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+          });
+        }
+      } catch {}
+    }
+
+    async function releaseWakeLock() {
+      try {
+        if (wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch {}
+    }
+
+    function enterFullscreen(onRejected) {
+      if (isFullscreenActive()) {
+        acquireWakeLock();
+        return true;
+      }
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (!req) {
+        if (onRejected) onRejected();
+        return false;
+      }
+      try {
+        const res = req.call(el, { navigationUI: 'hide' });
+        if (res && typeof res.then === 'function') {
+          res.then(() => {
+            syncFullscreenUI();
+            acquireWakeLock();
+          }).catch(() => {
+            if (onRejected) onRejected();
+          });
+        } else {
+          syncFullscreenUI();
+          acquireWakeLock();
+        }
+        return true;
+      } catch {
+        try {
+          req.call(el);
+          return true;
+        } catch {
+          if (onRejected) onRejected();
+          return false;
+        }
+      }
+    }
+
+    function exitFullscreen() {
+      if (!isFullscreenActive()) return;
+      const exitFn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (exitFn) {
+        try {
+          const res = exitFn.call(document);
+          if (res && typeof res.catch === 'function') res.catch(() => {});
+        } catch {}
+      }
+      if (callState === 'idle') releaseWakeLock();
+    }
+
+    function syncFullscreenUI() {
+      const fs = isFullscreenActive();
+      const standalone = isStandalonePWA();
+      document.body.classList.toggle('is-fullscreen', fs);
+      document.body.classList.toggle('is-standalone', standalone);
+      document.body.classList.toggle('show-fs-statusbar', cfg.showFsStatusBar !== false);
+      const fsStatus = document.getElementById('fsStatusText');
+      if (fsStatus) {
+        if (fs) {
+          fsStatus.textContent = 'Đang ở chế độ Toàn màn hình (chạm đúp thanh giờ trên cùng hoặc nhấn Esc để thoát).';
+        } else if (standalone) {
+          fsStatus.textContent = 'Đang chạy dạng ứng dụng Màn hình chính (PWA toàn màn hình).';
+        } else if (!supportsFullscreenAPI()) {
+          fsStatus.textContent = 'Safari iPhone: hãy dùng Chia sẻ → Thêm vào Màn hình chính để chạy toàn màn hình.';
+        } else {
+          fsStatus.textContent = 'Chưa bật Toàn màn hình. Nhấn nút trên hoặc nút Toàn màn hình góc phải màn hình chính.';
+        }
+      }
+    }
+
+    function updateIosStatusClock() {
+      const el = document.getElementById('statusTime');
+      if (!el) return;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      el.textContent = `${hh}:${mm}`;
+    }
+
+    function renderBatteryIndicator(levelPct, charging = false) {
+      const fill = document.getElementById('statusBatteryFill');
+      const text = document.getElementById('statusBatteryText');
+      const bodyEl = document.getElementById('statusBatteryBody');
+      if (!fill || !text || !bodyEl) return;
+      const pct = Math.max(1, Math.min(100, Math.round(levelPct)));
+      fill.style.width = `${pct}%`;
+      text.textContent = String(pct);
+      fill.className = 'ios-battery-fill';
+      bodyEl.classList.remove('text-invert');
+      if (charging) {
+        fill.classList.add('level-charging');
+      } else if (pct <= 20) {
+        fill.classList.add('level-low');
+        bodyEl.classList.add('text-invert');
+      } else {
+        fill.classList.add('level-yellow');
+      }
+    }
+
+    function initBatteryMonitor() {
+      renderBatteryIndicator(70, false);
+      if (navigator.getBattery) {
+        navigator.getBattery().then((bat) => {
+          const syncBat = () => renderBatteryIndicator((bat.level || 0.7) * 100, !!bat.charging);
+          syncBat();
+          bat.addEventListener('levelchange', syncBat);
+          bat.addEventListener('chargingchange', syncBat);
+        }).catch(() => {});
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      syncFullscreenUI();
+      if (!isFullscreenActive() && callState === 'idle') releaseWakeLock();
+    });
+    document.addEventListener('webkitfullscreenchange', () => {
+      syncFullscreenUI();
+      if (!isFullscreenActive() && callState === 'idle') releaseWakeLock();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && (isFullscreenActive() || callState !== 'idle')) {
+        acquireWakeLock();
+      }
+    });
+
+    document.getElementById('fsEntryBtn').addEventListener('click', () => {
+      const showGuide = () => document.getElementById('iosInstallSheet').classList.add('open');
+      if (supportsFullscreenAPI()) {
+        enterFullscreen(showGuide);
+      } else {
+        showGuide();
+      }
+    });
+
+    document.getElementById('closeIosInstallSheet').addEventListener('click', () => {
+      document.getElementById('iosInstallSheet').classList.remove('open');
+    });
+
+    document.getElementById('hideFsBtnNow').addEventListener('click', () => {
+      document.body.classList.add('is-immersive');
+      document.getElementById('iosInstallSheet').classList.remove('open');
+    });
+
+    // Double-tap status bar in fullscreen to cleanly exit fullscreen without visible chrome
+    let lastStatusBarTap = 0;
+    document.getElementById('iosStatusBar').addEventListener('click', () => {
+      const now = Date.now();
+      if (now - lastStatusBarTap < 360) {
+        exitFullscreen();
+        lastStatusBarTap = 0;
+      } else {
+        lastStatusBarTap = now;
+      }
+    });
 
     // ================= VIETNAM PHONE NUMBER VALIDATION =================
     function parseContactsMap() {
@@ -1977,9 +2561,14 @@
         const b1 = document.createElement('button');
         b1.type = 'button';
         b1.className = 'ios-key';
-        const dClass = k.d === '*' ? 'digit star' : k.d === '#' ? 'digit hash' : 'digit';
-        const lClass = k.d === '0' ? 'letters plus' : 'letters';
-        b1.innerHTML = `<span class="${dClass}">${k.d}</span><span class="${lClass}">${k.l}</span>`;
+        if (k.d === '*') {
+          b1.innerHTML = `<span class="digit star" aria-label="*"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21"/><line x1="4.2" y1="7.5" x2="19.8" y2="16.5"/><line x1="19.8" y1="7.5" x2="4.2" y2="16.5"/></svg></span>`;
+        } else if (k.d === '#') {
+          b1.innerHTML = `<span class="digit hash">#</span>`;
+        } else {
+          const lClass = k.d === '0' ? 'letters plus' : 'letters';
+          b1.innerHTML = `<span class="digit">${k.d}</span><span class="${lClass}">${k.l}</span>`;
+        }
         attachKeyEvents(b1, k.d);
         iosGrid.appendChild(b1);
 
@@ -2504,8 +3093,10 @@
 
       setTimeout(() => {
         document.getElementById('callScreen').classList.remove('visible');
+        document.body.classList.remove('in-call');
         callState = 'idle';
         updateStatusBarTheme(false);
+        if (!isFullscreenActive()) releaseWakeLock();
       }, playBusy ? 1750 : 1150);
     }
 
@@ -2615,6 +3206,12 @@
       if (callState !== 'idle') return;
       ensureAudioCtx();
 
+      // Auto-enter fullscreen on call gesture if enabled (looks like a real native phone call)
+      if (cfg.autoFullscreen !== false && !isFullscreenActive() && !isStandalonePWA() && supportsFullscreenAPI()) {
+        enterFullscreen();
+      }
+      acquireWakeLock();
+
       // Synchronously unlock audio elements inside user gesture (critical for iOS Safari)
       try {
         const ra = document.getElementById('remoteAudio');
@@ -2641,6 +3238,7 @@
       addRecent(cleanNum, contactName, callId, callStartTs);
 
       updateStatusBarTheme(true);
+      document.body.classList.add('in-call');
       document.getElementById('callScreen').classList.add('visible');
 
       // Validate phone number BEFORE routing to Receiver
@@ -2775,12 +3373,15 @@
     async function openSecretModal() {
       document.getElementById('cfgRoom').value = cfg.room;
       document.getElementById('cfgTheme').value = cfg.theme;
-      document.getElementById('cfgColorScheme').value = cfg.colorScheme || 'auto';
+      document.getElementById('cfgColorScheme').value = cfg.colorScheme || 'light';
+      document.getElementById('cfgAutoFullscreen').checked = cfg.autoFullscreen !== false;
+      document.getElementById('cfgFullscreenStatusBar').checked = cfg.showFsStatusBar !== false;
       document.getElementById('cfgValidation').value = cfg.validation || 'vn_standard';
       document.getElementById('cfgInvalidMode').value = cfg.invalidMode || 'sit_tone';
       document.getElementById('cfgDemo').checked = !!cfg.demoMode;
       document.getElementById('cfgContacts').value = cfg.contactsRaw || '';
       document.getElementById('micStatusText').textContent = '';
+      syncFullscreenUI();
 
       const fname = await refreshInvalidAudioUrl();
       document.getElementById('invalidAudioStatus').textContent = fname
@@ -2789,6 +3390,18 @@
 
       document.getElementById('secretModal').classList.add('open');
     }
+
+    document.getElementById('btnToggleFullscreen').addEventListener('click', () => {
+      if (isFullscreenActive()) {
+        exitFullscreen();
+      } else if (supportsFullscreenAPI()) {
+        enterFullscreen();
+      } else {
+        document.getElementById('secretModal').classList.remove('open');
+        document.getElementById('iosInstallSheet').classList.add('open');
+      }
+      setTimeout(syncFullscreenUI, 120);
+    });
 
     document.getElementById('btnUploadInvalidAudio').addEventListener('click', () => {
       document.getElementById('invalidAudioFile').click();
@@ -2821,6 +3434,8 @@
         room: sanitizeRoom(document.getElementById('cfgRoom').value),
         theme: document.getElementById('cfgTheme').value,
         colorScheme: document.getElementById('cfgColorScheme').value,
+        autoFullscreen: document.getElementById('cfgAutoFullscreen').checked,
+        showFsStatusBar: document.getElementById('cfgFullscreenStatusBar').checked,
         validation: document.getElementById('cfgValidation').value,
         invalidMode: document.getElementById('cfgInvalidMode').value,
         demoMode: document.getElementById('cfgDemo').checked,
@@ -2859,6 +3474,9 @@
 
     // ================= INIT =================
     buildKeypads();
+    updateIosStatusClock();
+    setInterval(updateIosStatusClock, 1000);
+    initBatteryMonitor();
     applyAppearance();
     updateDialDisplay();
     renderRecents();
