@@ -127,17 +127,26 @@
     }
 
     html.in-call,
-    body.in-call,
+    body.in-call {
+      color-scheme: dark;
+      background: #1c212b !important;
+      background-color: #1c212b !important;
+    }
+
     body.in-call .app-shell {
-      background: #272e3a !important;
-      background-color: #272e3a !important;
+      background: #1c212b !important;
+      background-color: #1c212b !important;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
     }
 
     html.in-call.in-call-android,
     body.theme-android.in-call,
     body.theme-android.in-call .app-shell {
-      background: #1a1f28 !important;
-      background-color: #1a1f28 !important;
+      color-scheme: dark;
+      background: #141922 !important;
+      background-color: #141922 !important;
     }
 
     body.theme-android {
@@ -151,18 +160,20 @@
       position: fixed;
       inset: 0;
       width: 100%;
-      height: 100dvh;
+      height: 100%;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       background: var(--bg-main);
       padding-top: var(--safe-top);
-      padding-bottom: var(--safe-bottom);
+      padding-bottom: 0;
     }
     body.is-fullscreen.show-fs-statusbar .app-shell {
       padding-top: max(var(--safe-top), 46px);
     }
     body.theme-android .app-shell {
       background: var(--and-bg);
+      padding-bottom: var(--safe-bottom);
     }
 
     /* ================= FULLSCREEN SIMULATED iOS STATUS BAR ================= */
@@ -327,7 +338,7 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 8px 20px 14px;
+      padding: 0 20px 6px;
       max-width: 440px;
       width: 100%;
       margin: 0 auto;
@@ -335,14 +346,18 @@
 
     .number-display-wrap {
       flex: 1;
-      min-height: 82px;
-      max-height: 170px;
+      min-height: 76px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 0 12px;
-      margin-bottom: 6px;
+      justify-content: flex-end;
+      padding: 12px 12px 24px;
+      margin-bottom: 0;
+    }
+    @media (max-height: 700px) {
+      .number-display-wrap {
+        padding-bottom: 14px;
+      }
     }
 
     .number-display {
@@ -379,16 +394,16 @@
 
     .ios-grid {
       display: grid;
-      grid-template-columns: repeat(3, 80px);
-      gap: 17px 26px;
+      grid-template-columns: repeat(3, 78px);
+      gap: 15px 25px;
       justify-content: center;
       margin: 0 auto;
     }
 
     @media (max-height: 740px) {
       .ios-grid {
-        grid-template-columns: repeat(3, 74px);
-        gap: 13px 22px;
+        grid-template-columns: repeat(3, 72px);
+        gap: 12px 22px;
       }
     }
     @media (max-height: 660px) {
@@ -405,8 +420,8 @@
     }
 
     .ios-key {
-      width: 80px;
-      height: 80px;
+      width: 78px;
+      height: 78px;
       border-radius: 50%;
       border: 1px solid var(--ios-key-border);
       background: var(--ios-key-bg);
@@ -423,7 +438,7 @@
       padding: 0;
     }
     @media (max-height: 740px) {
-      .ios-key { width: 74px; height: 74px; }
+      .ios-key { width: 72px; height: 72px; }
     }
     @media (max-height: 660px) {
       .ios-key { width: 66px; height: 66px; }
@@ -480,17 +495,17 @@
 
     .ios-action-row {
       display: grid;
-      grid-template-columns: repeat(3, 80px);
-      gap: 0 26px;
+      grid-template-columns: repeat(3, 78px);
+      gap: 0 25px;
       justify-content: center;
       align-items: center;
-      margin: 18px auto 12px;
+      margin: 15px auto 12px;
     }
     @media (max-height: 740px) {
       .ios-action-row {
-        grid-template-columns: repeat(3, 74px);
+        grid-template-columns: repeat(3, 72px);
         gap: 0 22px;
-        margin: 14px auto 8px;
+        margin: 12px auto 8px;
       }
     }
     @media (max-height: 660px) {
@@ -509,8 +524,8 @@
 
     .ios-call-btn {
       grid-column: 2;
-      width: 80px;
-      height: 80px;
+      width: 78px;
+      height: 78px;
       border-radius: 50%;
       border: none;
       background: var(--ios-green);
@@ -522,7 +537,7 @@
       transition: transform 0.09s ease, filter 0.09s ease;
     }
     @media (max-height: 740px) {
-      .ios-call-btn { width: 74px; height: 74px; }
+      .ios-call-btn { width: 72px; height: 72px; }
     }
     @media (max-height: 660px) {
       .ios-call-btn { width: 66px; height: 66px; }
@@ -878,7 +893,7 @@
 
     /* ================= BOTTOM TAB BAR (iOS 26 FLOATING LIQUID GLASS PILL) ================= */
     .tab-bar-wrap {
-      padding: 6px 14px 16px;
+      padding: 4px 14px max(12px, calc(var(--safe-bottom) * 0.55 + 4px));
       display: flex;
       justify-content: center;
       background: transparent;
@@ -1058,13 +1073,26 @@
       justify-content: space-between;
       color: #ffffff;
       padding: calc(var(--safe-top) + 46px) 28px calc(var(--safe-bottom) + 40px);
-      background-color: #272e3a;
+      background-color: #1c212b;
       background-image:
-        radial-gradient(circle at 22% 30%, rgba(88, 108, 134, 0.52), transparent 52%),
-        radial-gradient(circle at 82% 76%, rgba(56, 70, 92, 0.65), transparent 58%),
-        linear-gradient(180deg, #272e3a 0%, #272e3a 12%, #191d26 58%, #111318 100%);
+        radial-gradient(ellipse 90% 55% at 50% 42%, rgba(54, 66, 86, 0.34), transparent 70%),
+        linear-gradient(180deg, #1c212b 0%, #1c212b 16%, #151922 62%, #0e1117 100%);
       opacity: 0;
-      transition: opacity 0.22s ease;
+      transition: opacity 0.16s ease;
+    }
+    .call-screen::before {
+      content: "";
+      position: fixed;
+      top: -120px;
+      left: -24px;
+      right: -24px;
+      bottom: -120px;
+      background: #1c212b;
+      z-index: -1;
+      pointer-events: none;
+    }
+    body.theme-android .call-screen::before {
+      background: #141922;
     }
     .call-screen.visible {
       display: flex;
@@ -1113,7 +1141,8 @@
       color: #c4d7f5;
     }
     body.theme-android .call-screen {
-      background: linear-gradient(180deg, #1a1f28 0%, #101318 100%);
+      background-color: #141922;
+      background-image: linear-gradient(180deg, #141922 0%, #101318 100%);
       padding-top: calc(var(--safe-top) + 52px);
       padding-bottom: calc(var(--safe-bottom) + 28px);
     }
@@ -2055,16 +2084,17 @@
       return !!(darkMediaQuery && darkMediaQuery.matches);
     }
 
-    function setDynamicThemeColor(hex) {
-      const oldMeta = document.getElementById('metaThemeColor') || document.querySelector('meta[name="theme-color"]');
-      if (oldMeta) oldMeta.remove();
+    function setDynamicThemeColor(hex, isDarkSurface = false) {
+      document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.remove());
       const freshMeta = document.createElement('meta');
       freshMeta.name = 'theme-color';
       freshMeta.id = 'metaThemeColor';
       freshMeta.content = hex;
       document.head.appendChild(freshMeta);
+      document.documentElement.style.colorScheme = isDarkSurface ? 'dark' : 'light';
       document.documentElement.style.backgroundColor = hex;
       document.body.style.backgroundColor = hex;
+      void document.documentElement.offsetHeight;
     }
 
     function updateStatusBarTheme(inCall = false) {
@@ -2072,12 +2102,12 @@
       document.documentElement.classList.toggle('in-call', inCall);
       document.documentElement.classList.toggle('in-call-android', inCall && isAnd);
       if (inCall) {
-        setDynamicThemeColor(isAnd ? '#1a1f28' : '#272e3a');
+        setDynamicThemeColor(isAnd ? '#141922' : '#1c212b', true);
         return;
       }
       const isDark = detectIsDark();
       const bg = isDark ? (isAnd ? '#121316' : '#000000') : '#ffffff';
-      setDynamicThemeColor(bg);
+      setDynamicThemeColor(bg, isDark);
     }
 
     function applyAppearance() {
