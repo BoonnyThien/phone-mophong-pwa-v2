@@ -59,6 +59,21 @@
 | `262c513` | `2026-12-20T21:16:18+07:00` | `main` | `fix(ios): remove white top status bar strip during active calls` | `index.html`, `sw.js` | `git revert 262c513` |
 | `939a2a6` | `2026-12-20T21:36:49+07:00` | `main` | `fix(ui): lower dialpad layout for balance and eliminate top glare on call screen` | `index.html`, `manifest.json`, `sw.js` | `git revert 939a2a6` |
 | `27685d9` | `2026-12-20T22:57:00+07:00` | `feat/device-detect-coloros-focus-lock` | `feat(ui): add device detection, ColorOS theme, and focus lock` | `index.html`, `sw.js`, `SESSION_LOG.md` | `git revert 27685d9` |
+| `fcc96b0` | `2026-12-20T22:57:30+07:00` | `feat/device-detect-coloros-focus-lock` | `docs: record checkpoint 27685d9 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert fcc96b0` |
+| `df2c501` | `2026-12-20T23:02:00+07:00` | `feat/device-detect-coloros-focus-lock` | `docs: add detailed manual test guide (40 test cases)` | `MANUAL_TEST_GUIDE.md` | `git revert df2c501` |
+
+## 2026-12-20T23:02:30+07:00 — Manual Test Guide Added
+- **Status:** `COMPLETED` (on feature branch `feat/device-detect-coloros-focus-lock`; awaiting merge/push decision for `main`)
+- **Branch:** `feat/device-detect-coloros-focus-lock`
+- **Rollback Commit:** `939a2a6` (`main` baseline)
+- **Feature Checkpoint Commit:** `27685d9`
+- **Docs Checkpoint Commit:** `df2c501`
+- **Rollback Commands:**
+  - Reset branch to `main` baseline: `git reset --hard 939a2a6`
+  - Revert manual test guide only: `git revert df2c501`
+- **Modified/Created Files:** `MANUAL_TEST_GUIDE.md`, `SESSION_LOG.md`
+- **Summary:** Created `MANUAL_TEST_GUIDE.md` with 40 structured manual test cases (TC-01 to TC-40) covering device detection & theme recommendation (OPPO/iPhone/OnePlus/realme/Android), ColorOS UI matched against `Templet/` screenshots, iOS/Android regression, Focus Lock & anti-distraction hardening, two-device WebRTC call & invalid-number SIT/custom audio flows, XSS/CSV export/SW `phone-app-v2.5`, bug report template, and sign-off table. Verified against actual labels in `index.html` and `receiver.html`.
+- **Note:** Follow-up commit immediately after `df2c501` only records commits `fcc96b0` and `df2c501` in `SESSION_LOG.md`.
 
 ## 2026-12-20T22:57:30+07:00 — Device Detection, ColorOS UI & Focus Lock Complete
 - **Status:** `COMPLETED` (on feature branch `feat/device-detect-coloros-focus-lock`; awaiting user decision to merge/push to `main`)
