@@ -1,5 +1,34 @@
 # Web App Mô Phỏng Cuộc Gọi 1 Đầu Dây (PWA — Bản v2)
 
+## Địa chỉ web
+
+- Ứng dụng: https://boonnythien.github.io/phone-mophong-pwa-v2/
+- Trang Bên Nghe: https://boonnythien.github.io/phone-mophong-pwa-v2/receiver.html
+
+## Hướng dẫn sử dụng
+
+### Máy Bên Gọi
+1. Mở địa chỉ ứng dụng trên điện thoại và thêm ứng dụng vào màn hình chính.
+2. Nhấn `*#00#`, sau đó nhấn **Gọi** để mở cấu hình.
+3. Nhập cùng **Mã phòng** với máy Bên Nghe, ví dụ `8888`.
+4. Chọn luật kiểm tra số và nạp file ghi âm báo sai số nếu cần.
+5. Nhấn **Cấp quyền Micro trước** để duyệt quyền ghi âm.
+6. Đóng cấu hình, nhập số rồi nhấn **Gọi**.
+
+### Máy Bên Nghe
+1. Mở địa chỉ trang Bên Nghe trên điện thoại khác hoặc máy tính.
+2. Nhập đúng Mã phòng đã đặt ở máy Bên Gọi, ví dụ `8888`.
+3. Nhấn **Trực đầu dây** và giữ trang đang mở.
+4. Cho phép trình duyệt dùng loa và micro nếu được hỏi.
+
+Hai máy phải dùng cùng Mã phòng để kết nối. Nếu thấy thông báo mã phòng đang được máy khác dùng, hãy đổi sang mã mới rồi cấu hình lại ở cả hai máy.
+
+## Cài đặt PWA
+
+- Android/Chrome: mở trang, nhấn menu trình duyệt rồi chọn **Thêm vào màn hình chính**.
+- iPhone/Safari: nhấn nút chia sẻ rồi chọn **Thêm vào Màn hình chính**.
+- GitHub Pages tự động cập nhật sau khi mã mới được gộp vào nhánh `main`.
+
 ## Điểm mới ở bản v2
 1. **Tự kiểm tra sai số chuẩn Việt Nam:**
    - Số hợp lệ (di động 10 số đầu `03/05/07/08/09`, máy bàn `02x` 11 số, tổng đài `1800/1900`, số khẩn cấp `113/114/115` hoặc số đã lưu trong Danh bạ) mới đổ chuông về máy **Bên Nghe**.
