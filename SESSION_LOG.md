@@ -63,6 +63,20 @@
 | `df2c501` | `2026-12-20T23:02:00+07:00` | `feat/device-detect-coloros-focus-lock` | `docs: add detailed manual test guide (40 test cases)` | `MANUAL_TEST_GUIDE.md` | `git revert df2c501` |
 | `94f7801` | `2026-12-20T23:02:30+07:00` | `feat/device-detect-coloros-focus-lock` | `docs: record commits fcc96b0 and df2c501 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert 94f7801` |
 | `245291c` | `2026-12-20T23:04:30+07:00` | `main` | `merge: feat/device-detect-coloros-focus-lock into main` | Merge commit (`index.html`, `sw.js`, `MANUAL_TEST_GUIDE.md`, `SESSION_LOG.md`) | `git revert -m 1 245291c` |
+| `e0390cc` | `2026-12-20T23:04:49+07:00` | `main` | `docs: record merge 245291c and commit 94f7801 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert e0390cc` |
+
+## 2026-12-22T07:23:44+07:00 — ColorOS 15 Call Screen Polish (Initial Setup)
+- **Status:** `IN_PROGRESS`
+- **Branch:** `feat/coloros15-call-screen-polish`
+- **Rollback Commit:** `e0390cc` (`main` baseline)
+- **Goal:** Apply Section 1 (A, B, C) of the Oppo ColorOS 15 call screen UI/UX refinement spec in `index.html` (two-layer blurred wallpaper backdrop, smooth 220ms enter animation, ColorOS typography & `top: 15.8%` header layout, 3×3 72px glassmorphism grid positioned at ~81% viewport height) and bump `sw.js` cache to `phone-app-v2.6`. Note: prompt text ended right after the `box-shadow` line in Section 1C (Section 2 Web Audio spec appears truncated); ask user for the remaining spec after committing Section 1A–1C.
+- **Modified/Created Files:** `SESSION_LOG.md` (planned: `index.html`, `sw.js`)
+- **Remaining Steps:**
+  1. Update ColorOS 15 call screen CSS & top status bar color stop in `index.html`
+  2. Bump `sw.js` `CACHE_NAME` to `phone-app-v2.6`
+  3. Run CSS/JS syntax, DOM audit, and layout geometry checks
+  4. Commit checkpoint on `feat/coloros15-call-screen-polish` and finalize `SESSION_LOG.md`
+- **Verification:** Cleanly branched from `e0390cc` (`main`); untracked `Templet/` and empty file `1` left untouched.
 
 ## 2026-12-20T23:04:45+07:00 — Merged to `main` & Pushing for GitHub Pages
 - **Status:** `COMPLETED`
