@@ -68,11 +68,16 @@
 | `f223a24` | `2026-12-22T07:25:32+07:00` | `feat/coloros15-call-screen-polish` | `docs: record checkpoint cad07d8 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert f223a24` |
 | `4af3674` | `2026-12-22T07:43:19+07:00` | `main` | `merge: feat/coloros15-call-screen-polish into main` | Merge commit (`index.html`, `sw.js`, `SESSION_LOG.md`) | `git revert -m 1 4af3674` |
 | `652bc39` | `2026-12-22T07:43:39+07:00` | `main` | `docs: record f223a24 and merge 4af3674 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert 652bc39` |
+| `1d96e25` | `2026-12-22T13:22:00+07:00` | `feat/coloros15-unified-call-flow` | `feat(coloros): unify 3-screen call flow with shared callLogs schema` | `index.html`, `sw.js`, `SESSION_LOG.md` | `git revert 1d96e25` |
 
-## 2026-12-22T13:22:00+07:00 — ColorOS 15 Unified 3-Screen Flow Verified
-- **Status:** `IN_PROGRESS` (ready for checkpoint commit on feature branch, merge to `main`, and push)
+## 2026-12-22T13:22:30+07:00 — ColorOS 15 Unified 3-Screen Flow Checkpoint (`1d96e25`)
+- **Status:** `IN_PROGRESS` (checkpoint committed on feature branch; merging to `main` and pushing to `origin/main`)
 - **Branch:** `feat/coloros15-unified-call-flow`
 - **Rollback Commit:** `652bc39` (`main` baseline)
+- **Checkpoint Commit:** `1d96e25`
+- **Rollback Commands:**
+  - Reset feature branch to `main` baseline: `git reset --hard 652bc39`
+  - Revert checkpoint commit only: `git revert 1d96e25`
 - **Modified/Created Files:** `index.html`, `sw.js`, `SESSION_LOG.md`
 - **Changes:**
   - `index.html`:
