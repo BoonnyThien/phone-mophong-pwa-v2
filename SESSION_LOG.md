@@ -65,6 +65,18 @@
 | `245291c` | `2026-12-20T23:04:30+07:00` | `main` | `merge: feat/device-detect-coloros-focus-lock into main` | Merge commit (`index.html`, `sw.js`, `MANUAL_TEST_GUIDE.md`, `SESSION_LOG.md`) | `git revert -m 1 245291c` |
 | `e0390cc` | `2026-12-20T23:04:49+07:00` | `main` | `docs: record merge 245291c and commit 94f7801 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert e0390cc` |
 | `cad07d8` | `2026-12-22T07:25:12+07:00` | `feat/coloros15-call-screen-polish` | `feat(coloros): refine ColorOS 15 call screen backdrop, typography, and glass grid` | `index.html`, `sw.js`, `SESSION_LOG.md` | `git revert cad07d8` |
+| `f223a24` | `2026-12-22T07:25:32+07:00` | `feat/coloros15-call-screen-polish` | `docs: record checkpoint cad07d8 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert f223a24` |
+| `4af3674` | `2026-12-22T07:43:19+07:00` | `main` | `merge: feat/coloros15-call-screen-polish into main` | Merge commit (`index.html`, `sw.js`, `SESSION_LOG.md`) | `git revert -m 1 4af3674` |
+
+## 2026-12-22T07:43:19+07:00 — Merged `feat/coloros15-call-screen-polish` to `main`
+- **Status:** `COMPLETED` (Section 1A–1C merged to `main` and pushing to `origin/main` for GitHub Pages; Section 2 Web Audio pending if user sends the truncated portion)
+- **Branch:** `main`
+- **Rollback Commit:** `e0390cc` (previous `origin/main` baseline)
+- **Merge Commit:** `4af3674`
+- **Rollback Commands:**
+  - Revert entire merge cleanly: `git revert -m 1 4af3674`
+  - Hard reset to previous `main` baseline: `git reset --hard e0390cc`
+- **Note:** Follow-up commit immediately after `4af3674` only records commits `f223a24` and `4af3674` in `SESSION_LOG.md` before pushing `main` to `origin`.
 
 ## 2026-12-22T07:25:12+07:00 — ColorOS 15 Call Screen Polish (Section 1A–1C Complete)
 - **Status:** `IN_PROGRESS` (Section 1A–1C committed on feature branch; awaiting truncated Section 1C tail / Section 2 Web Audio spec from user before merging)
