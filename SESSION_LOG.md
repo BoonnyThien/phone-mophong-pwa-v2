@@ -64,19 +64,35 @@
 | `94f7801` | `2026-12-20T23:02:30+07:00` | `feat/device-detect-coloros-focus-lock` | `docs: record commits fcc96b0 and df2c501 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert 94f7801` |
 | `245291c` | `2026-12-20T23:04:30+07:00` | `main` | `merge: feat/device-detect-coloros-focus-lock into main` | Merge commit (`index.html`, `sw.js`, `MANUAL_TEST_GUIDE.md`, `SESSION_LOG.md`) | `git revert -m 1 245291c` |
 | `e0390cc` | `2026-12-20T23:04:49+07:00` | `main` | `docs: record merge 245291c and commit 94f7801 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert e0390cc` |
+| `cad07d8` | `2026-12-22T07:25:12+07:00` | `feat/coloros15-call-screen-polish` | `feat(coloros): refine ColorOS 15 call screen backdrop, typography, and glass grid` | `index.html`, `sw.js`, `SESSION_LOG.md` | `git revert cad07d8` |
 
-## 2026-12-22T07:23:44+07:00 — ColorOS 15 Call Screen Polish (Initial Setup)
-- **Status:** `IN_PROGRESS`
+## 2026-12-22T07:25:12+07:00 — ColorOS 15 Call Screen Polish (Section 1A–1C Complete)
+- **Status:** `IN_PROGRESS` (Section 1A–1C committed on feature branch; awaiting truncated Section 1C tail / Section 2 Web Audio spec from user before merging)
 - **Branch:** `feat/coloros15-call-screen-polish`
 - **Rollback Commit:** `e0390cc` (`main` baseline)
-- **Goal:** Apply Section 1 (A, B, C) of the Oppo ColorOS 15 call screen UI/UX refinement spec in `index.html` (two-layer blurred wallpaper backdrop, smooth 220ms enter animation, ColorOS typography & `top: 15.8%` header layout, 3×3 72px glassmorphism grid positioned at ~81% viewport height) and bump `sw.js` cache to `phone-app-v2.6`. Note: prompt text ended right after the `box-shadow` line in Section 1C (Section 2 Web Audio spec appears truncated); ask user for the remaining spec after committing Section 1A–1C.
-- **Modified/Created Files:** `SESSION_LOG.md` (planned: `index.html`, `sw.js`)
+- **Checkpoint Commit:** `cad07d8`
+- **Rollback Commands:**
+  - Reset feature branch to `main` baseline: `git reset --hard e0390cc`
+  - Revert checkpoint commit only: `git revert cad07d8`
+- **Modified/Created Files:** `index.html`, `sw.js`, `SESSION_LOG.md`
+- **Changes:**
+  - `index.html`:
+    - **1A Backdrop & enter animation:** Replaced flat `#4b3d28`/`#3d3120`/`#3d3221`/`#2c251a`/`#201c15` with the 5-stop ColorOS 15 base gradient (`#4E3A21` → `#523E25` → `#5B4830` → `#4C351B` → `#3C260F`) across `html.in-call.in-call-coloros`, `body.theme-coloros.in-call`, `.call-screen`, and `.call-screen::before`; added `body.theme-coloros .call-screen::after` blurred radial blobs layer (`filter: blur(48px)`) behind `z-index: 1` header/controls so `backdrop-filter` blurs real layered color; updated `updateStatusBarTheme()` ColorOS top `theme-color` to `#4E3A21` and `.cos-battery-pill` text to `#3C260F`; added `@keyframes cosCallScreenEnter` (`opacity: 0 -> 1`, `scale(0.97) -> scale(1)`, `220ms cubic-bezier(0.2, 0.9, 0.2, 1)`).
+    - **1B Typography & header alignment:** Set `body.theme-coloros` and call screen font stack to `"OPPO Sans", "HarmonyOS Sans", "Roboto", -apple-system, sans-serif` with `font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;`; anchored `.call-header` at `top: 15.8%` with name/`-` at `26px/500/#FFFFFF`, number+country at `margin-top: 10px; 16px/500/rgba(255,255,255,0.88); letter-spacing: 0.1px`, status at `margin-top: 22px; 22px/600/#FFFFFF`.
+    - **1C 3×3 Glassmorphism grid:** Set `padding: 0 22px calc(env(safe-area-inset-bottom, 0px) + 11.5vh)` with `justify-content: flex-end`; set `.cos-call-grid` to `repeat(3, 72px)`, `column-gap: 38px`, `row-gap: 24px`, `justify-content: center`; upgraded `.cos-circle-btn` to `72px` circles with multi-stop glassmorphism gradient, `backdrop-filter: blur(24px) saturate(135%)`, `1px solid rgba(255,255,255,0.22)`, and dual inset + outer shadow; matched `.cos-circle-btn.dimmed` with softer frosted glass gradient and cleaned `.cos-circle-btn.active` shadow; adjusted `@media (max-height: 700px)` and `@media (max-width: 350px)` guards; updated `--cos-rec-bg` to `#523E25`.
+  - `sw.js`: Bumped `CACHE_NAME` from `phone-app-v2.5` to `phone-app-v2.6`.
+- **Verification Results:**
+  - CSS brace balance & single `.call-screen::after` rule: OK
+  - Stale hex scan (`#4b3d28`, `#493e2c`, `#3d3120`, `#3d3221`, `#2c251a`, `#201c15`): 0 remaining
+  - Spec snippet audit: 35/35 PASSED
+  - Inline JS syntax (`vm.Script`) & DOM ID audit: 1 inline script, 118 unique IDs, 182 `getElementById` refs, 0 missing/duplicate: OK
+  - `sw.js` syntax & asset check: `phone-app-v2.6`, 7/7 assets present: OK
+  - Layout math (`Kết thúc` center Y with 0px safe-area-inset-bottom): 780px → 80.81%, 800px → 81.00%, 844px → 81.39%, 915px → 81.94%; grid width 292px (34px side margin on 360px, 49px on 390px)
+  - Note: No headless browser (`chromium`/`google-chrome`/`playwright`) available in this environment for screenshot verification.
+- **Note:** Follow-up commit immediately after `cad07d8` only records commit `cad07d8` in `SESSION_LOG.md`.
 - **Remaining Steps:**
-  1. Update ColorOS 15 call screen CSS & top status bar color stop in `index.html`
-  2. Bump `sw.js` `CACHE_NAME` to `phone-app-v2.6`
-  3. Run CSS/JS syntax, DOM audit, and layout geometry checks
-  4. Commit checkpoint on `feat/coloros15-call-screen-polish` and finalize `SESSION_LOG.md`
-- **Verification:** Cleanly branched from `e0390cc` (`main`); untracked `Templet/` and empty file `1` left untouched.
+  1. Await remainder of user prompt (end of Section 1C and Section 2 Web Audio spec)
+  2. Apply remaining changes, verify, checkpoint, and merge when approved
 
 ## 2026-12-20T23:04:45+07:00 — Merged to `main` & Pushing for GitHub Pages
 - **Status:** `COMPLETED`
