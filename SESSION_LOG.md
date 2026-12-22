@@ -67,6 +67,35 @@
 | `cad07d8` | `2026-12-22T07:25:12+07:00` | `feat/coloros15-call-screen-polish` | `feat(coloros): refine ColorOS 15 call screen backdrop, typography, and glass grid` | `index.html`, `sw.js`, `SESSION_LOG.md` | `git revert cad07d8` |
 | `f223a24` | `2026-12-22T07:25:32+07:00` | `feat/coloros15-call-screen-polish` | `docs: record checkpoint cad07d8 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert f223a24` |
 | `4af3674` | `2026-12-22T07:43:19+07:00` | `main` | `merge: feat/coloros15-call-screen-polish into main` | Merge commit (`index.html`, `sw.js`, `SESSION_LOG.md`) | `git revert -m 1 4af3674` |
+| `652bc39` | `2026-12-22T07:43:39+07:00` | `main` | `docs: record f223a24 and merge 4af3674 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert 652bc39` |
+| `1d96e25` | `2026-12-22T13:22:00+07:00` | `feat/coloros15-unified-call-flow` | `feat(coloros): unify 3-screen call flow with shared callLogs schema` | `index.html`, `sw.js`, `SESSION_LOG.md` | `git revert 1d96e25` |
+
+## 2026-12-22T13:22:30+07:00 — ColorOS 15 Unified 3-Screen Flow Checkpoint (`1d96e25`)
+- **Status:** `IN_PROGRESS` (checkpoint committed on feature branch; merging to `main` and pushing to `origin/main`)
+- **Branch:** `feat/coloros15-unified-call-flow`
+- **Rollback Commit:** `652bc39` (`main` baseline)
+- **Checkpoint Commit:** `1d96e25`
+- **Rollback Commands:**
+  - Reset feature branch to `main` baseline: `git reset --hard 652bc39`
+  - Revert checkpoint commit only: `git revert 1d96e25`
+- **Modified/Created Files:** `index.html`, `sw.js`, `SESSION_LOG.md`
+- **Changes:**
+  - `index.html`:
+    - Added `CALL_LOGS_KEY = 'callLogs'` shared storage with exact schema `{ id, raw, formatted, location, direction, connected, durationSec, timestamp }` (+ optional `status` / `contactName` metadata), unique numeric `Date.now()`-based `id`, automatic legacy migration from `phone_sim_recents_v2`, and two-way sync on writes/clears.
+    - Added `cleanPhoneNumber()` and `resolveNumberLocation()` helpers, and upgraded `formatPhoneNumber()` to cleanly strip spaces/dashes/parens/dots, support VN 4-3-3 mobile, 3-4-4 `02x` landline, `1800`/`1900` hotlines (fixing trailing space), `+84`, 11-digit `0` numbers, and arbitrary short/long inputs without crashing; added `>19` char font-size step in `updateDialDisplay()` and `!cleanNum` guard in `startOutgoingCall()`.
+    - Unified all 3 ColorOS 15 screens via `normalizeCallLogEntry()`, `getCallDisplayInfo()`, `getCosDirectionLabel()`, and `getCosArrowSvg()`: live contact resolution across Screens 1–3, accurate `outgoing`/`incoming`/`missed` arrows and labels (removing hardcoded `'Gọi đi'`), `cos-micro-rec` badge and detail play icon gated strictly on `connected === true`, multi-row `.cos-detail-log-card` with hairline dividers so `Xem tất cả` / `Thu gọn` expands all calls for the same number, and ID-based detail deletion (`selectedRecentId`).
+    - Strictly enforces `connected: false` and `durationSec: 0` for unconnected / invalid / rejected / no-answer / canceled / missed calls across `onCallAnswered()`, `finalizeActiveCallLog()`, `updateRecent()`, and `normalizeCallLogEntry()`.
+  - `sw.js`: Bumped `CACHE_NAME` from `phone-app-v2.6` to `phone-app-v2.7`.
+- **Verification Results:**
+  - `manifest.json` JSON parse & `sw.js` syntax (`phone-app-v2.7`, 7/7 assets): OK
+  - `index.html` CSS brace balance & inline JS syntax (`vm.Script`) + `receiver.html` inline JS syntax: OK
+  - `index.html` DOM ID audit: 118 unique IDs, 185 `getElementById` refs, 0 missing/duplicate: OK
+  - `formatPhoneNumber()` unit tests: 17/17 PASSED (`0824561594`, `0824-561-594`, `(028) 3812-3456`, `02838123456`, `1800`, `18001090`, `1900123456`, `+84824561594`, `01234567890`, `0999888777666`, `*#00#`, etc.)
+  - 3-screen ColorOS 15 VM behavioral suite (tests A–I): ALL PASSED (arbitrary numbers, early cancel vs 50s answered landline, `Xem tất cả` toggle, invalid `012345` in `Bị nhỡ` & Screen 3, externally seeded 8-field `incoming`/`missed` records, live contact resolution + XSS escaping, ID-based delete, legacy migration, clear persistence)
+  - Note: Untracked `1` and `Templet/` were left untouched and uncommitted. No headless browser is available in this environment for live visual screenshots.
+- **Remaining Steps:**
+  1. Commit checkpoint on `feat/coloros15-unified-call-flow` and record hash in `SESSION_LOG.md`
+  2. Merge into `main`, record merge hash in `SESSION_LOG.md`, and push `origin/main`
 
 ## 2026-12-22T07:43:19+07:00 — Merged `feat/coloros15-call-screen-polish` to `main`
 - **Status:** `COMPLETED` (Section 1A–1C merged to `main` and pushing to `origin/main` for GitHub Pages; Section 2 Web Audio pending if user sends the truncated portion)

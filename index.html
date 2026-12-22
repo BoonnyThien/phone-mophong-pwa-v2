@@ -1253,11 +1253,19 @@
     .cos-detail-log-card {
       background: var(--cos-card);
       border-radius: 16px;
-      padding: 14px 16px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    .cos-detail-log-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      padding: 14px 0;
+    }
+    .cos-detail-log-row + .cos-detail-log-row {
+      border-top: 0.5px solid var(--cos-divider);
     }
     .cos-detail-log-left {
       display: flex;
@@ -3297,6 +3305,7 @@
 
     // ================= CONFIG & STORAGE =================
     const STORAGE_KEY = 'phone_sim_cfg_v2';
+    const CALL_LOGS_KEY = 'callLogs';
     const RECENTS_KEY = 'phone_sim_recents_v2';
     const DEVICE_CACHE_KEY = 'phone_sim_device_cache_v1';
     const PEER_PREFIX = 'vnsim-rx-';
@@ -3994,13 +4003,21 @@
     }
 
     // ================= VIETNAM PHONE NUMBER VALIDATION =================
+    function cleanPhoneNumber(raw) {
+      return String(raw || '').trim().replace(/[\s\-().]/g, '');
+    }
+
+    function resolveNumberLocation(raw) {
+      return 'Việt Nam';
+    }
+
     function parseContactsMap() {
       const map = new Map();
       const lines = (cfg.contactsRaw || '').split('\n');
       for (const line of lines) {
         const idx = line.indexOf('=');
         if (idx > 0) {
-          const num = line.slice(0, idx).replace(/\s+/g, '');
+          const num = cleanPhoneNumber(line.slice(0, idx));
           const name = line.slice(idx + 1).trim();
           if (num && name) map.set(num, name);
         }
@@ -4009,7 +4026,7 @@
     }
 
     function normalizeVNNumber(raw) {
-      let s = (raw || '').replace(/[\s\-().]/g, '');
+      let s = cleanPhoneNumber(raw);
       if (s.startsWith('+84')) s = '0' + s.slice(3);
       else if (s.startsWith('84') && s.length === 11) s = '0' + s.slice(2);
       return s;
@@ -4025,7 +4042,7 @@
       const mode = cfg.validation || 'vn_standard';
       if (mode === 'none') return { valid: true };
 
-      const clean = (raw || '').replace(/\s+/g, '');
+      const clean = cleanPhoneNumber(raw);
       // Numbers explicitly saved in contacts always pass
       if (parseContactsMap().has(clean)) return { valid: true };
 
@@ -4055,29 +4072,29 @@
     // ================= NUMBER FORMATTING (VN) =================
     function formatPhoneNumber(raw) {
       if (!raw) return '';
-      if (/[*#]/.test(raw)) return raw;
-      const d = raw.replace(/\s+/g, '');
+      const d = cleanPhoneNumber(raw);
+      if (!d) return '';
+      if (/[*#]/.test(d)) return d;
       if (d.startsWith('+84')) {
         const rest = d.slice(3);
+        if (!rest) return '+84';
         if (rest.length <= 2) return '+84 ' + rest;
-        if (rest.length <= 5) return `+84 ${rest.slice(0,2)} ${rest.slice(2)}`;
-        if (rest.length <= 9) return `+84 ${rest.slice(0,2)} ${rest.slice(2,5)} ${rest.slice(5)}`;
-        return d;
+        if (rest.length <= 5) return `+84 ${rest.slice(0, 2)} ${rest.slice(2)}`;
+        if (rest.length <= 9) return `+84 ${rest.slice(0, 2)} ${rest.slice(2, 5)} ${rest.slice(5)}`;
+        return '+84 ' + rest;
       }
       if (/^(1800|1900)\d+$/.test(d)) {
-        return d.slice(0, 4) + ' ' + d.slice(4, 8) + (d.length > 8 ? ' ' + d.slice(8) : '');
+        return [d.slice(0, 4), d.slice(4, 8), d.slice(8)].filter(Boolean).join(' ');
       }
       if (d.startsWith('02') && d.length > 3) {
-        const p1 = d.slice(0, 3);
-        const p2 = d.slice(3, 7);
-        const p3 = d.slice(7);
-        return [p1, p2, p3].filter(Boolean).join(' ');
+        return [d.slice(0, 3), d.slice(3, 7), d.slice(7, 11), d.slice(11)].filter(Boolean).join(' ');
       }
-      if (d.startsWith('0') && d.length >= 4 && d.length <= 10) {
+      if (d.startsWith('0') && d.length >= 4) {
         const p1 = d.slice(0, 4);
         const p2 = d.slice(4, 7);
-        const p3 = d.slice(7);
-        return [p1, p2, p3].filter(Boolean).join(' ');
+        const p3 = d.length <= 10 ? d.slice(7) : d.slice(7, 11);
+        const p4 = d.length > 11 ? d.slice(11) : '';
+        return [p1, p2, p3, p4].filter(Boolean).join(' ');
       }
       return d;
     }
@@ -4275,9 +4292,9 @@
       if (cosDisp) cosDisp.textContent = formatted;
 
       const len = formatted.length;
-      const iosSize = len > 15 ? 24 : len > 12 ? 30 : 38;
-      const andSize = len > 15 ? 22 : len > 12 ? 27 : 34;
-      const cosSize = len > 15 ? 22 : len > 12 ? 27 : 32;
+      const iosSize = len > 19 ? 20 : len > 15 ? 24 : len > 12 ? 30 : 38;
+      const andSize = len > 19 ? 19 : len > 15 ? 22 : len > 12 ? 27 : 34;
+      const cosSize = len > 19 ? 19 : len > 15 ? 22 : len > 12 ? 27 : 32;
       iosDisp.style.fontSize = iosSize + 'px';
       andDisp.style.fontSize = andSize + 'px';
       if (cosDisp) cosDisp.style.fontSize = cosSize + 'px';
@@ -4458,7 +4475,7 @@
     });
     document.getElementById('saveAddContact').addEventListener('click', () => {
       const name = document.getElementById('newContactName').value.trim();
-      const phone = document.getElementById('newContactPhone').value.replace(/\s+/g, '');
+      const phone = cleanPhoneNumber(document.getElementById('newContactPhone').value);
       if (name && phone) {
         const line = `${phone}=${name}`;
         const updated = cfg.contactsRaw ? `${cfg.contactsRaw.trim()}\n${line}` : line;
@@ -4467,9 +4484,12 @@
       document.getElementById('addContactSheet').classList.remove('open');
     });
 
-    // ================= RECENTS & CONTACTS =================
+    // ================= RECENTS, SHARED callLogs & CONTACTS =================
     const MAX_RECENTS = 100;
     let selectedRecentIdx = -1;
+    let selectedRecentId = null;
+    let cosDetailExpanded = false;
+    let lastCallLogId = 0;
 
     function escapeHtml(str) {
       return String(str ?? '').replace(/[&<>"']/g, ch => ({
@@ -4482,7 +4502,9 @@
     }
 
     function genCallId() {
-      return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+      const now = Date.now();
+      lastCallLogId = now > lastCallLogId ? now : lastCallLogId + 1;
+      return lastCallLogId;
     }
 
     function formatFullDateTime(ts, fallbackTime = '') {
@@ -4525,8 +4547,89 @@
       return `${m} phút ${String(rem).padStart(2, '0')} giây`;
     }
 
+    function normalizeCallLogEntry(entry) {
+      if (!entry || typeof entry !== 'object') return null;
+      const raw = cleanPhoneNumber(entry.raw || entry.number || '');
+      if (!raw) return null;
+      const formatted = formatPhoneNumber(raw) || String(entry.formatted || raw);
+      const location = entry.location ? String(entry.location) : resolveNumberLocation(raw);
+      const direction = (entry.direction === 'incoming' || entry.direction === 'missed' || entry.direction === 'outgoing')
+        ? entry.direction
+        : (entry.missed ? 'missed' : 'outgoing');
+      const inferredConnected = typeof entry.connected === 'boolean'
+        ? entry.connected
+        : (entry.status === 'answered' || entry.status === 'ended' || (Number(entry.durationSec) || 0) > 0);
+      const connected = direction === 'missed' ? false : inferredConnected;
+      const durationSec = connected ? Math.max(0, Math.floor(Number(entry.durationSec) || 0)) : 0;
+      const timestamp = Number(entry.timestamp || entry.ts) || Date.now();
+      const id = (entry.id !== undefined && entry.id !== null && entry.id !== '') ? entry.id : timestamp;
+      const status = entry.status
+        ? (entry.status === 'ended' ? 'answered' : String(entry.status))
+        : (direction === 'missed'
+          ? 'missed'
+          : (connected ? 'answered' : 'not_connected'));
+      const contactName = typeof entry.contactName === 'string'
+        ? entry.contactName
+        : (entry.title && entry.title !== formatted && entry.title !== raw ? String(entry.title) : '');
+      return {
+        id,
+        raw,
+        formatted,
+        location,
+        direction,
+        connected,
+        durationSec,
+        timestamp,
+        status,
+        contactName
+      };
+    }
+
+    function serializeLegacyRecent(entry, contactsMap) {
+      const info = getCallDisplayInfo(entry, contactsMap);
+      const d = new Date(entry.timestamp);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return {
+        id: entry.id,
+        raw: entry.raw,
+        formatted: entry.formatted,
+        location: entry.location,
+        title: info.title,
+        sub: info.sub,
+        ts: entry.timestamp,
+        timestamp: entry.timestamp,
+        time: `${hh}:${mm}`,
+        direction: entry.direction,
+        connected: entry.connected,
+        status: entry.status,
+        durationSec: entry.durationSec,
+        missed: info.missed
+      };
+    }
+
+    function getCallDisplayInfo(entry, contactsMap = parseContactsMap()) {
+      const formatted = entry.formatted || formatPhoneNumber(entry.raw) || entry.raw || '—';
+      const location = entry.location || resolveNumberLocation(entry.raw);
+      const contactName = contactsMap.get(entry.raw) || entry.contactName || '';
+      const meta = getStatusMeta(entry);
+      const missed = entry.direction === 'missed' || meta.fail;
+      return {
+        formatted,
+        location,
+        contactName,
+        title: contactName || formatted,
+        sub: contactName ? formatted : location,
+        meta,
+        missed
+      };
+    }
+
     function getStatusMeta(item) {
       const dur = Math.max(0, Math.floor(Number(item.durationSec) || 0));
+      if (item.direction === 'missed') {
+        return { label: 'Cuộc gọi nhỡ', fail: true };
+      }
       switch (item.status) {
         case 'calling':
           return { label: 'Đang gọi...', fail: false };
@@ -4541,41 +4644,89 @@
           return { label: 'Không có phản hồi', fail: true };
         case 'invalid':
           return { label: 'Cuộc gọi thất bại', fail: true };
+        case 'missed':
+          return { label: 'Cuộc gọi nhỡ', fail: true };
+        case 'not_connected':
+          return { label: 'Chưa kết nối', fail: false };
         default:
-          return { label: item.missed ? 'Cuộc gọi nhỡ' : '', fail: !!item.missed };
+          if (item.connected) {
+            return { label: dur > 0 ? `Đã nghe · ${formatTimer(dur)}` : 'Đã nghe', fail: false };
+          }
+          return { label: item.missed ? 'Cuộc gọi nhỡ' : 'Chưa kết nối', fail: !!item.missed };
       }
+    }
+
+    function getCosDirectionLabel(direction) {
+      if (direction === 'incoming') return 'Gọi đến';
+      if (direction === 'missed') return 'Cuộc gọi nhỡ';
+      return 'Gọi đi';
+    }
+
+    function getCosArrowSvg(direction, isFail, size = 14, style = '') {
+      const isIncomingOrMissed = direction === 'incoming' || direction === 'missed';
+      const transform = isIncomingOrMissed
+        ? 'rotate(180 12 12)'
+        : 'scale(-1,1) translate(-24,0)';
+      const color = (direction === 'missed' || isFail) ? 'var(--cos-red)' : 'var(--cos-muted)';
+      const styleAttr = style ? ` style="${style}"` : '';
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}"${styleAttr}><path d="M9 5v2h6.59L4 18.59 5.41 20 17 8.41V15h2V5z" transform="${transform}"/></svg>`;
     }
 
     function loadRecents() {
       try {
-        const parsed = JSON.parse(localStorage.getItem(RECENTS_KEY) || '[]');
-        return Array.isArray(parsed) ? parsed : [];
+        const rawLogs = localStorage.getItem(CALL_LOGS_KEY);
+        if (rawLogs !== null) {
+          const parsed = JSON.parse(rawLogs || '[]');
+          return Array.isArray(parsed)
+            ? parsed.map(normalizeCallLogEntry).filter(Boolean)
+            : [];
+        }
+        const legacyRaw = localStorage.getItem(RECENTS_KEY);
+        if (legacyRaw) {
+          const legacyParsed = JSON.parse(legacyRaw || '[]');
+          const migrated = Array.isArray(legacyParsed)
+            ? legacyParsed.map(normalizeCallLogEntry).filter(Boolean)
+            : [];
+          if (migrated.length) saveRecents(migrated);
+          return migrated;
+        }
+        return [];
       } catch {
         return [];
       }
     }
 
     function saveRecents(list) {
-      localStorage.setItem(RECENTS_KEY, JSON.stringify(list.slice(0, MAX_RECENTS)));
+      const normalized = (Array.isArray(list) ? list : [])
+        .map(normalizeCallLogEntry)
+        .filter(Boolean)
+        .slice(0, MAX_RECENTS);
+      localStorage.setItem(CALL_LOGS_KEY, JSON.stringify(normalized));
+      const contactsMap = parseContactsMap();
+      localStorage.setItem(
+        RECENTS_KEY,
+        JSON.stringify(normalized.map(item => serializeLegacyRecent(item, contactsMap)))
+      );
     }
 
-    function addRecent(rawNum, displayName, callId = genCallId(), ts = Date.now()) {
+    function addRecent(rawNum, displayName, callId = genCallId(), ts = Date.now(), direction = 'outgoing') {
       const list = loadRecents();
-      const d = new Date(ts);
-      const hh = String(d.getHours()).padStart(2, '0');
-      const mm = String(d.getMinutes()).padStart(2, '0');
-      const formatted = formatPhoneNumber(rawNum);
+      const clean = cleanPhoneNumber(rawNum);
+      if (!clean) return callId;
+      const formatted = formatPhoneNumber(clean) || clean;
+      const location = resolveNumberLocation(clean);
+      const safeDir = (direction === 'incoming' || direction === 'missed') ? direction : 'outgoing';
       list.unshift({
         id: callId,
-        raw: rawNum,
-        title: displayName || formatted,
-        sub: displayName ? formatted : 'Việt Nam',
-        ts,
-        time: `${hh}:${mm}`,
-        direction: 'outgoing',
-        status: 'calling',
+        raw: clean,
+        formatted,
+        location,
+        direction: safeDir,
+        connected: false,
         durationSec: 0,
-        missed: false
+        timestamp: ts,
+        status: safeDir === 'missed' ? 'missed' : 'calling',
+        contactName: displayName || ''
       });
       saveRecents(list);
       renderRecents();
@@ -4583,13 +4734,26 @@
     }
 
     function updateRecent(callId, patch) {
-      if (!callId) return;
+      if (callId === null || callId === undefined || callId === '') return;
       const list = loadRecents();
-      const idx = list.findIndex(item => item.id === callId);
+      const idx = list.findIndex(item => String(item.id) === String(callId));
       if (idx === -1) return;
-      list[idx] = { ...list[idx], ...patch };
+      const merged = { ...list[idx], ...patch };
+      if (merged.connected === false || merged.direction === 'missed') {
+        merged.connected = false;
+        merged.durationSec = 0;
+      }
+      list[idx] = merged;
       saveRecents(list);
       renderRecents();
+    }
+
+    function findSelectedRecentIndex(list) {
+      if (selectedRecentId !== null && selectedRecentId !== undefined) {
+        const byId = list.findIndex(item => String(item.id) === String(selectedRecentId));
+        if (byId !== -1) return byId;
+      }
+      return (selectedRecentIdx >= 0 && selectedRecentIdx < list.length) ? selectedRecentIdx : -1;
     }
 
     function formatCosDetailDate(ts, fallbackTime = '') {
@@ -4603,52 +4767,97 @@
       return `${dd}/${mo}/${yy} ${hh}:${mm}`;
     }
 
+    function renderCosDetailCard() {
+      const list = loadRecents();
+      const idx = findSelectedRecentIndex(list);
+      if (idx === -1) {
+        document.getElementById('cosDetailScreen').classList.remove('open');
+        return;
+      }
+      selectedRecentIdx = idx;
+      const item = list[idx];
+      selectedRecentId = item.id;
+
+      const contactsMap = parseContactsMap();
+      const info = getCallDisplayInfo(item, contactsMap);
+      document.getElementById('cosDetailNumber').textContent = info.title;
+      document.getElementById('cosDetailLoc').textContent = info.contactName
+        ? `${info.formatted} · ${info.location}`
+        : info.location;
+
+      const matching = list.filter(entry => entry.raw === item.raw);
+      const rowsToRender = cosDetailExpanded ? matching : [item];
+      const seeAllBtn = document.getElementById('cosDetailSeeAllBtn');
+      if (seeAllBtn) {
+        seeAllBtn.textContent = (matching.length > 1 && cosDetailExpanded) ? 'Thu gọn' : 'Xem tất cả';
+      }
+
+      document.getElementById('cosDetailLogCard').innerHTML = rowsToRender.map(row => {
+        const rowMeta = getStatusMeta(row);
+        const rowIsFail = row.direction === 'missed' || rowMeta.fail;
+        const dirLabel = getCosDirectionLabel(row.direction);
+        const dur = row.connected ? Math.max(0, Math.floor(Number(row.durationSec) || 0)) : 0;
+        let statusSummary = dirLabel;
+        if (row.connected) {
+          statusSummary = dur > 0 ? `${dirLabel}  ${formatDurationText(dur)}` : `${dirLabel}  Đã nghe`;
+        } else if (row.direction === 'missed') {
+          statusSummary = 'Cuộc gọi nhỡ';
+        } else if (rowMeta.label) {
+          statusSummary = `${dirLabel}  ${rowMeta.label}`;
+        }
+        const playHtml = row.connected
+          ? `<div class="cos-detail-play" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            </div>`
+          : '';
+        return `
+          <div class="cos-detail-log-row">
+            <div class="cos-detail-log-left">
+              ${getCosArrowSvg(row.direction, rowIsFail, 16, 'margin-top:3px;flex-shrink:0;')}
+              <div style="min-width:0;">
+                <div class="cos-detail-log-date">${escapeHtml(formatCosDetailDate(row.timestamp))}</div>
+                <div class="cos-detail-log-meta">
+                  <span class="cos-micro-volte"><span>Vo</span><span>LTE</span></span>
+                  <span class="cos-micro-hd">HD</span>
+                  <span>${escapeHtml(statusSummary)}</span>
+                </div>
+              </div>
+            </div>
+            ${playHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
     function openCallDetail(idx) {
       const list = loadRecents();
       const item = list[idx];
       if (!item) return;
       selectedRecentIdx = idx;
-      const meta = getStatusMeta(item);
+      selectedRecentId = item.id;
+      cosDetailExpanded = false;
 
       if (detectIsColorOS()) {
-        const formatted = formatPhoneNumber(item.raw || '') || item.raw || '—';
-        document.getElementById('cosDetailNumber').textContent = item.title || formatted;
-        document.getElementById('cosDetailLoc').textContent = (item.title && item.title !== formatted) ? formatted : 'Việt Nam';
-        const dur = Math.max(0, Math.floor(Number(item.durationSec) || 0));
-        const statusSummary = dur > 0
-          ? `Gọi đi  ${formatDurationText(dur)}`
-          : (meta.label ? `Gọi đi  ${meta.label}` : 'Gọi đi');
-        const arrowColor = (item.missed || meta.fail) ? 'var(--cos-red)' : 'var(--cos-muted)';
-        document.getElementById('cosDetailLogCard').innerHTML = `
-          <div class="cos-detail-log-left">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="${arrowColor}" style="margin-top:3px;flex-shrink:0;">
-              <path d="M19 6.41L17.59 5 7 15.59V9H5v10h10v-2H8.41z" transform="rotate(90 12 12)"/>
-            </svg>
-            <div style="min-width:0;">
-              <div class="cos-detail-log-date">${escapeHtml(formatCosDetailDate(item.ts, item.time))}</div>
-              <div class="cos-detail-log-meta">
-                <span class="cos-micro-volte"><span>Vo</span><span>LTE</span></span>
-                <span class="cos-micro-hd">HD</span>
-                <span>${escapeHtml(statusSummary)}</span>
-              </div>
-            </div>
-          </div>
-          <div class="cos-detail-play" aria-hidden="true">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z"/>
-            </svg>
-          </div>
-        `;
+        renderCosDetailCard();
         document.getElementById('cosDetailScreen').classList.add('open');
         return;
       }
 
+      const info = getCallDisplayInfo(item);
+      const dirLabel = item.direction === 'incoming'
+        ? 'Cuộc gọi đến'
+        : item.direction === 'missed'
+          ? 'Cuộc gọi nhỡ'
+          : 'Cuộc gọi đi';
       const rows = [
-        ['Số điện thoại', formatPhoneNumber(item.raw || '') || item.raw || '—'],
-        ['Tên hiển thị', item.title || '—'],
-        ['Loại cuộc gọi', item.direction === 'incoming' ? 'Cuộc gọi đến' : 'Cuộc gọi đi'],
-        ['Trạng thái', meta.label || 'Cuộc gọi đi'],
-        ['Thời gian', formatFullDateTime(item.ts, item.time)],
+        ['Số điện thoại', info.formatted],
+        ['Tên hiển thị', info.title],
+        ['Khu vực', info.location],
+        ['Loại cuộc gọi', dirLabel],
+        ['Trạng thái', info.meta.label || (item.connected ? 'Đã nghe' : 'Chưa kết nối')],
+        ['Thời gian', formatFullDateTime(item.timestamp)],
         ['Thời lượng', item.durationSec > 0 ? `${formatTimer(item.durationSec)} (${formatDurationText(item.durationSec)})` : '0 giây']
       ];
       document.getElementById('callDetailRows').innerHTML = rows.map(([label, val]) => `
@@ -4660,36 +4869,30 @@
       document.getElementById('callDetailSheet').classList.add('open');
     }
 
-    function renderCosRecents(list) {
+    function renderCosRecents(list, contactsMap = parseContactsMap()) {
       const container = document.getElementById('cosRecentsList');
       if (!container) return;
-      const indexed = list.map((item, idx) => ({ item, idx }));
+      const indexed = list.map((item, idx) => ({ item, idx, info: getCallDisplayInfo(item, contactsMap) }));
       const filtered = cosFilter === 'missed'
-        ? indexed.filter(({ item }) => {
-            const meta = getStatusMeta(item);
-            return !!item.missed || meta.fail;
-          })
+        ? indexed.filter(({ item, info }) => info.missed || item.direction === 'missed')
         : indexed;
       if (!filtered.length) {
         container.innerHTML = `<div class="cos-empty-recents">${cosFilter === 'missed' ? 'Không có cuộc gọi nhỡ' : 'Chưa có cuộc gọi gần đây'}</div>`;
         return;
       }
-      container.innerHTML = filtered.map(({ item, idx }) => {
-        const meta = getStatusMeta(item);
-        const isFail = !!item.missed || meta.fail;
-        const timeText = formatRecentTime(item.ts, item.time);
-        const subText = meta.label && isFail ? meta.label : (item.sub || 'Việt Nam');
-        const showRecBadge = item.status === 'answered' || item.status === 'ended';
+      container.innerHTML = filtered.map(({ item, idx, info }) => {
+        const isFail = info.missed || item.direction === 'missed';
+        const timeText = formatRecentTime(item.timestamp);
+        const subText = isFail && info.meta.label ? info.meta.label : info.sub;
+        const showRecBadge = !!item.connected;
         const safeRaw = escapeHtml(item.raw || '');
         return `
           <div class="cos-recent-item" data-num="${safeRaw}" data-idx="${idx}">
             <div class="cos-recent-arrow ${isFail ? 'missed' : ''}" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M9 5v2h6.59L4 18.59 5.41 20 17 8.41V15h2V5z" transform="scale(-1,1) translate(-24,0)"/>
-              </svg>
+              ${getCosArrowSvg(item.direction, isFail, 14)}
             </div>
             <div class="cos-recent-main">
-              <div class="cos-recent-title ${isFail ? 'missed' : ''}">${escapeHtml(item.title || '')}</div>
+              <div class="cos-recent-title ${isFail ? 'missed' : ''}">${escapeHtml(info.title)}</div>
               <div class="cos-recent-meta ${isFail ? 'fail' : ''}">
                 <span class="cos-micro-volte"><span>Vo</span><span>LTE</span></span>
                 <span class="cos-micro-hd">HD</span>
@@ -4720,17 +4923,18 @@
       const container = document.getElementById('recentsList');
       const clearBtn = document.getElementById('clearRecentsBtn');
       const list = loadRecents();
+      const contactsMap = parseContactsMap();
       if (clearBtn) clearBtn.disabled = !list.length;
-      renderCosRecents(list);
+      renderCosRecents(list, contactsMap);
       if (!list.length) {
         container.innerHTML = '<div class="empty-state">Không có cuộc gọi gần đây</div>';
         return;
       }
       container.innerHTML = list.map((item, idx) => {
-        const meta = getStatusMeta(item);
-        const isFail = !!item.missed || meta.fail;
-        const subText = meta.label ? `${item.sub || ''} · ${meta.label}` : (item.sub || 'Việt Nam');
-        const timeText = formatRecentTime(item.ts, item.time);
+        const info = getCallDisplayInfo(item, contactsMap);
+        const isFail = info.missed || item.direction === 'missed';
+        const subText = info.meta.label ? `${info.sub} · ${info.meta.label}` : info.sub;
+        const timeText = formatRecentTime(item.timestamp);
         const safeRaw = escapeHtml(item.raw || '');
         return `
           <div class="recent-item" data-num="${safeRaw}" data-idx="${idx}">
@@ -4740,8 +4944,8 @@
               </svg>
             </div>
             <div class="recent-main">
-              <div class="recent-title ${isFail ? 'missed' : ''}">${escapeHtml(item.title || '')}</div>
-              <div class="recent-sub ${meta.fail ? 'status-fail' : ''}">${escapeHtml(subText)}</div>
+              <div class="recent-title ${isFail ? 'missed' : ''}">${escapeHtml(info.title)}</div>
+              <div class="recent-sub ${info.meta.fail ? 'status-fail' : ''}">${escapeHtml(subText)}</div>
             </div>
             <div class="recent-time">${escapeHtml(timeText)}</div>
             <button class="recent-info" type="button" data-info-idx="${idx}" aria-label="Chi tiết">i</button>
@@ -4781,44 +4985,73 @@
     });
     document.getElementById('deleteCallDetailBtn').addEventListener('click', () => {
       const list = loadRecents();
-      if (selectedRecentIdx >= 0 && selectedRecentIdx < list.length) {
-        list.splice(selectedRecentIdx, 1);
+      const idx = findSelectedRecentIndex(list);
+      if (idx !== -1) {
+        list.splice(idx, 1);
         saveRecents(list);
         renderRecents();
       }
+      selectedRecentId = null;
+      selectedRecentIdx = -1;
       document.getElementById('callDetailSheet').classList.remove('open');
     });
     document.getElementById('redialCallDetailBtn').addEventListener('click', () => {
       const list = loadRecents();
-      const item = list[selectedRecentIdx];
+      const idx = findSelectedRecentIndex(list);
+      const item = idx !== -1 ? list[idx] : null;
       document.getElementById('callDetailSheet').classList.remove('open');
       if (item && item.raw) startOutgoingCall(item.raw);
     });
 
     // ColorOS detail view actions
     document.getElementById('cosDetailBackBtn').addEventListener('click', () => {
+      cosDetailExpanded = false;
       document.getElementById('cosDetailScreen').classList.remove('open');
     });
     document.getElementById('cosDetailSeeAllBtn').addEventListener('click', () => {
-      document.getElementById('cosDetailScreen').classList.remove('open');
+      const list = loadRecents();
+      const idx = findSelectedRecentIndex(list);
+      if (idx === -1) {
+        document.getElementById('cosDetailScreen').classList.remove('open');
+        return;
+      }
+      const item = list[idx];
+      const matchingCount = list.filter(entry => entry.raw === item.raw).length;
+      if (matchingCount > 1) {
+        cosDetailExpanded = !cosDetailExpanded;
+        renderCosDetailCard();
+      } else {
+        cosDetailExpanded = false;
+        document.getElementById('cosDetailScreen').classList.remove('open');
+      }
     });
     document.getElementById('cosDetailAddContactBtn').addEventListener('click', () => {
-      const item = loadRecents()[selectedRecentIdx];
+      const list = loadRecents();
+      const idx = findSelectedRecentIndex(list);
+      const item = idx !== -1 ? list[idx] : null;
+      cosDetailExpanded = false;
       document.getElementById('cosDetailScreen').classList.remove('open');
       if (item && item.raw) openAddContactWith(item.raw);
     });
     document.getElementById('cosDetailCallBtn').addEventListener('click', () => {
-      const item = loadRecents()[selectedRecentIdx];
+      const list = loadRecents();
+      const idx = findSelectedRecentIndex(list);
+      const item = idx !== -1 ? list[idx] : null;
+      cosDetailExpanded = false;
       document.getElementById('cosDetailScreen').classList.remove('open');
       if (item && item.raw) startOutgoingCall(item.raw);
     });
     document.getElementById('cosDetailDelBtn').addEventListener('click', () => {
       const list = loadRecents();
-      if (selectedRecentIdx >= 0 && selectedRecentIdx < list.length) {
-        list.splice(selectedRecentIdx, 1);
+      const idx = findSelectedRecentIndex(list);
+      if (idx !== -1) {
+        list.splice(idx, 1);
         saveRecents(list);
         renderRecents();
       }
+      selectedRecentId = null;
+      selectedRecentIdx = -1;
+      cosDetailExpanded = false;
       document.getElementById('cosDetailScreen').classList.remove('open');
     });
 
@@ -4954,7 +5187,7 @@
 
       activeCallConnectedAt = Date.now();
       callSeconds = 0;
-      updateRecent(activeCallRecordId, { status: 'answered', durationSec: 0, missed: false });
+      updateRecent(activeCallRecordId, { connected: true, status: 'answered', durationSec: 0 });
       document.getElementById('callStatusText').textContent = '00:00';
       callTimerInterval = setInterval(() => {
         callSeconds = getLiveCallDurationSec();
@@ -4963,7 +5196,7 @@
     }
 
     function finalizeActiveCallLog(forcedOutcome = null, stateSnapshot = callState) {
-      if (!activeCallRecordId) return { status: 'canceled', durationSec: 0 };
+      if (!activeCallRecordId) return { status: 'canceled', connected: false, durationSec: 0 };
       const wasConnected = activeCallConnectedAt > 0;
       const durationSec = wasConnected ? getLiveCallDurationSec() : 0;
       let status = forcedOutcome;
@@ -4972,9 +5205,12 @@
         else if (stateSnapshot === 'invalid') status = 'invalid';
         else status = 'canceled';
       }
-      const missed = status === 'invalid' || status === 'rejected' || status === 'no_answer';
-      updateRecent(activeCallRecordId, { status, durationSec, missed });
-      return { status, durationSec };
+      updateRecent(activeCallRecordId, {
+        connected: wasConnected,
+        status,
+        durationSec: wasConnected ? durationSec : 0
+      });
+      return { status, connected: wasConnected, durationSec: wasConnected ? durationSec : 0 };
     }
 
     function endCallUI(reasonText = 'cuộc gọi kết thúc', playBusy = false, logOutcome = null) {
@@ -5137,6 +5373,8 @@
       }
 
       if (callState !== 'idle') return;
+      const cleanNum = cleanPhoneNumber(number);
+      if (!cleanNum) return;
       ensureAudioCtx();
       closeAllFloatingSheets();
 
@@ -5156,13 +5394,13 @@
       } catch {}
 
       const contactsMap = parseContactsMap();
-      const cleanNum = number.replace(/\s+/g, '');
       const contactName = contactsMap.get(cleanNum) || '';
-      const formatted = formatPhoneNumber(cleanNum);
+      const formatted = formatPhoneNumber(cleanNum) || cleanNum;
+      const location = resolveNumberLocation(cleanNum);
 
       if (detectIsColorOS()) {
         document.getElementById('callCalleeName').textContent = contactName || '-';
-        document.getElementById('callCalleeSub').textContent = `${formatted} Việt Nam`;
+        document.getElementById('callCalleeSub').textContent = `${formatted} ${location}`;
         document.getElementById('callStatusText').textContent = 'Đang chờ...';
       } else {
         document.getElementById('callCalleeName').textContent = contactName || formatted;
