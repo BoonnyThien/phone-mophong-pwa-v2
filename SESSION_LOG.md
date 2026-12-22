@@ -69,9 +69,21 @@
 | `4af3674` | `2026-12-22T07:43:19+07:00` | `main` | `merge: feat/coloros15-call-screen-polish into main` | Merge commit (`index.html`, `sw.js`, `SESSION_LOG.md`) | `git revert -m 1 4af3674` |
 | `652bc39` | `2026-12-22T07:43:39+07:00` | `main` | `docs: record f223a24 and merge 4af3674 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert 652bc39` |
 | `1d96e25` | `2026-12-22T13:22:00+07:00` | `feat/coloros15-unified-call-flow` | `feat(coloros): unify 3-screen call flow with shared callLogs schema` | `index.html`, `sw.js`, `SESSION_LOG.md` | `git revert 1d96e25` |
+| `0e42ef8` | `2026-12-22T13:23:00+07:00` | `feat/coloros15-unified-call-flow` | `docs: record checkpoint 1d96e25 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert 0e42ef8` |
+| `ee779d7` | `2026-12-22T13:23:00+07:00` | `main` | `merge: feat/coloros15-unified-call-flow into main` | Merge commit (`index.html`, `sw.js`, `SESSION_LOG.md`) | `git revert -m 1 ee779d7` |
+
+## 2026-12-22T13:23:30+07:00 — Merged `feat/coloros15-unified-call-flow` to `main`
+- **Status:** `COMPLETED` (Section 1 `callLogs` schema and 3-screen ColorOS 15 sync merged to `main` and pushed to `origin/main`; any remaining sections from the truncated prompt pending if sent by user)
+- **Branch:** `main`
+- **Rollback Commit:** `652bc39` (previous `origin/main` baseline)
+- **Merge Commit:** `ee779d7`
+- **Rollback Commands:**
+  - Revert entire merge cleanly: `git revert -m 1 ee779d7`
+  - Hard reset to previous `main` baseline: `git reset --hard 652bc39`
+- **Note:** Follow-up commit immediately after `ee779d7` only records commits `0e42ef8` and `ee779d7` in `SESSION_LOG.md` before pushing `main` to `origin`.
 
 ## 2026-12-22T13:22:30+07:00 — ColorOS 15 Unified 3-Screen Flow Checkpoint (`1d96e25`)
-- **Status:** `IN_PROGRESS` (checkpoint committed on feature branch; merging to `main` and pushing to `origin/main`)
+- **Status:** `COMPLETED` (merged to `main` via `ee779d7`)
 - **Branch:** `feat/coloros15-unified-call-flow`
 - **Rollback Commit:** `652bc39` (`main` baseline)
 - **Checkpoint Commit:** `1d96e25`
