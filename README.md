@@ -18,8 +18,9 @@
 ### Máy Bên Nghe
 1. Mở địa chỉ trang Bên Nghe trên điện thoại khác hoặc máy tính.
 2. Nhập đúng Mã phòng đã đặt ở máy Bên Gọi, ví dụ `8888`.
-3. Nhấn **Trực đầu dây** và giữ trang đang mở.
+3. Nhấn **Bắt đầu trực** và giữ trang đang mở.
 4. Cho phép trình duyệt dùng loa và micro nếu được hỏi.
+5. Khi nghe máy, nếu trình duyệt chặn phát tiếng, nhấn **Bật âm thanh**. Nếu ICE báo thất bại trên mạng di động, nhập cấu hình TURN riêng ở cả hai máy rồi kết nối lại.
 
 Hai máy phải dùng cùng Mã phòng để kết nối. Nếu thấy thông báo mã phòng đang được máy khác dùng, hãy đổi sang mã mới rồi cấu hình lại ở cả hai máy.
 

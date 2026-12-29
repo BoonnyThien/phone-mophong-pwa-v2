@@ -3,7 +3,7 @@
 - **Dự án:** Phone Mô Phỏng PWA v2 (`phone-mophong-pwa-v2`)
 - **Nhánh kiểm thử:** `feat/device-detect-coloros-focus-lock`
 - **Commit tính năng:** `27685d9` (baseline rollback: `939a2a6`)
-- **Phiên bản Service Worker:** `phone-app-v2.5`
+- **Phiên bản Service Worker:** `phone-app-v2.9`
 - **Ngày tạo:** 2026-12-20
 - **Phạm vi kiểm thử:** Tự nhận diện kiểu máy & đề xuất giao diện (`OPPO → ColorOS`, `iPhone → iOS`, `Android khác → Google Phone`), giao diện OPPO ColorOS đối chiếu 3 ảnh mẫu trong `Templet/`, khóa chống xao nhãng & ẩn cửa sổ nổi, luồng gọi thật 2 máy (`index.html` ↔ `receiver.html`), kiểm tra sai số, lịch sử cuộc gọi, xuất CSV và PWA/Service Worker.
 
@@ -25,7 +25,7 @@
 - Chạy qua **HTTPS** (bắt buộc để xin quyền Micro, Wake Lock, Service Worker và `userAgentData`).
   - Ví dụ GitHub Pages (sau khi merge lên `main`): `https://boonnythien.github.io/phone-mophong-pwa-v2/`
   - Hoặc URL preview / localhost khi test nội bộ.
-- Nếu máy từng cài bản cũ (`phone-app-v2.4`), hãy mở ứng dụng **2 lần** hoặc xóa dữ liệu trang (Clear Site Data) để đảm bảo Service Worker nâng lên `phone-app-v2.5`.
+- Nếu máy từng cài bản cũ, hãy mở ứng dụng **2 lần** hoặc xóa dữ liệu trang (Clear Site Data) để đảm bảo Service Worker nâng lên `phone-app-v2.9`.
 - Chuẩn bị **test sạch** (xóa `localStorage` hoặc mở tab ẩn danh) cho các case kiểm tra giá trị mặc định (`theme: 'auto'`, `focusLock: true`, `showFsFloatBtn: false`).
 - Tham số URL hỗ trợ xem nhanh giao diện trên bất kỳ máy nào:
   - `?theme=coloros` — ép giao diện OPPO ColorOS
@@ -104,7 +104,7 @@ Ký hiệu trạng thái: `[ ]` Chưa test · `[x] ĐẠT` · `[!] LỖI` · `[-
 | ID | Mục kiểm thử | Điều kiện & Các bước thực hiện | Kết quả mong đợi | Trạng thái | Ghi chú |
 |---|---|---|---|---|---|
 | TC-28 | Cấp quyền Micro trước khi gọi | Mở `*#00#` → bấm **`1. Cấp quyền Micro trước`** → Cho phép. | Hiện thông báo xanh thành công; lúc gọi thật không bị bật popup xin quyền Micro làm lộ web. | `[ ]` | |
-| TC-29 | Gọi số hợp lệ & đàm thoại 2 chiều | Trên máy Bên Nghe mở `receiver.html`, nhập Room ID (vd `8888`), bấm **`Bắt đầu trực`**. Trên Bên Gọi dùng cùng Room ID, gọi `0912345678`. Bên Nghe bấm **`Nghe máy`**. Nói thử 2 chiều trong ~15 giây; nếu trình duyệt hiện **`Bật âm thanh`**, bấm nút đó. | Bên Nghe đổ chuông & hiện đúng `0912 345 678`. Khi nghe máy: hết tiếng tút chờ bên gọi, bộ đếm giây chạy đồng bộ cả 2 máy, nghe rõ 2 chiều. | `[ ]` | |
+| TC-29 | Gọi số hợp lệ & đàm thoại 2 chiều | Trên máy Bên Nghe mở `receiver.html`, nhập Room ID (vd `8888`), bấm **`Bắt đầu trực`**. Trên Bên Gọi dùng cùng Room ID, gọi `0912345678`. Bên Nghe bấm **`Nghe máy`**. Nói thử 2 chiều trong ~15 giây; nếu trình duyệt hiện **`Bật âm thanh`**, bấm nút đó. | Bên Nghe đổ chuông & hiện đúng `0912 345 678`. Khi nghe máy: hết tiếng tút chờ bên gọi, bộ đếm giây chạy đồng bộ cả 2 máy, nghe rõ 2 chiều; trạng thái chẩn đoán cho thấy ICE kết nối và bộ đếm audio tăng. | `[ ]` | |
 | TC-30 | Tắt tiếng, Loa, Bàn phím quay số (DTMF) | Khi đang kết nối: bật/tắt **`Tắt tiếng`**, **`Loa`**, mở **`Bàn phím quay số`** bấm `123#`, rồi bấm **`Ẩn`**. | `Tắt tiếng` ngắt mic phía gửi. `Loa` đổi âm lượng. Phím DTMF phát âm + hiển thị trên dòng `dtmfLog` của Bên Nghe. Bấm `Ẩn` quay về đúng lưới 3×3 của ColorOS (hoặc iOS/Android tương ứng). | `[ ]` | |
 | TC-31 | Kết thúc cuộc gọi từ 2 phía | Lần 1: Bên Gọi bấm `Kết thúc`. Lần 2: Bên Nghe bấm **`Cúp máy`**. | Cả 2 máy kết thúc mượt, ghi đúng trạng thái **`Đã nghe`** kèm đúng thời lượng thực tế (tính theo đồng hồ thực), tự tắt Wake Lock nếu không ở fullscreen. | `[ ]` | |
 | TC-32 | Từ chối / Hủy trước khi nghe / Không phản hồi | (a) Bên Nghe bấm **`Từ chối`**; (b) Bên Gọi cúp khi đang đổ chuông; (c) Để chuông > 32s không ai nghe. | (a) Báo `Người dùng bận` (ColorOS) / `người dùng bận` (iOS) + phát âm bận, log đỏ `Người dùng bận`; (b) log `Đã hủy`, chuông Bên Nghe ngắt ngay; (c) tự ngắt sau ~32s báo `Không có phản hồi`. | `[ ]` | |
@@ -121,7 +121,7 @@ Ký hiệu trạng thái: `[ ]` Chưa test · `[x] ĐẠT` · `[!] LỖI` · `[-
 | TC-36 | Chống XSS ở Danh bạ & Lịch sử | Thêm liên hệ số `0999888777` với tên `<img src=x onerror=alert(1)>` → gọi thử → xem tab `Danh bạ`, `Cuộc gọi`/`Gần đây`, màn `Chi tiết`, và log Bên Nghe. | Hiển thị nguyên văn chuỗi ký tự, **không** bật `alert(1)` hay vỡ layout ở bất kỳ màn hình nào. | `[ ]` | |
 | TC-37 | Lưu lịch sử sau F5 & đóng trang giữa cuộc gọi | Đang gọi dở hoặc đã gọi xong, đóng/tải lại trang (`pagehide`) → mở lại ứng dụng và `receiver.html`. | Cả lịch sử Bên Gọi và Bên Nghe đều giữ nguyên qua `localStorage`, không mất bản ghi cuộc gọi đang diễn ra, không trùng bản ghi. | `[ ]` | |
 | TC-38 | Xuất CSV trên Bên Nghe | Trên `receiver.html`, bấm **`Xuất CSV`** → mở bằng Excel / Google Sheets (nếu có số/tên bắt đầu bằng `=`, `+`, `-`, `@`). | File CSV có BOM UTF-8, hiển thị đúng dấu tiếng Việt; ký tự nguy hiểm được vô hiệu hóa tiền tố `'` tránh thực thi công thức Excel. | `[ ]` | |
-| TC-39 | Service Worker `phone-app-v2.5` & mở lại khi rớt mạng | Mở DevTools → Application → Service Workers → kiểm tra cache `phone-app-v2.5` có đủ 7 asset; bật Offline và tải lại trang. | Ứng dụng vẫn tải được giao diện cơ bản từ cache `phone-app-v2.5`, không còn giữ cache bản cũ `phone-app-v2.4`. | `[ ]` | |
+| TC-39 | Service Worker `phone-app-v2.9` & mở lại khi rớt mạng | Mở DevTools → Application → Service Workers → kiểm tra cache `phone-app-v2.9` có đủ 7 asset; bật Offline và tải lại trang. | Ứng dụng vẫn tải được giao diện cơ bản từ cache `phone-app-v2.9`, không còn giữ cache bản cũ. | `[ ]` | |
 | TC-40 | Bố cục màn hình nhỏ & độ mượt | Test khung `360×667` và `390×844` (và xoay/mở bàn phím hệ thống trong `*#00#`). Kiểm tra Console. | Không tràn ngang, không đè nút Gọi / tab bar, các hàng lịch sử ColorOS phía trên vẫn cuộn mượt; **0 lỗi đỏ** trong Console. | `[ ]` | |
 
 ---

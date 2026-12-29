@@ -3273,6 +3273,15 @@
         <textarea id="cfgContacts"></textarea>
       </div>
 
+      <details class="s-box" style="margin-bottom:12px;">
+        <summary class="s-box-title" style="cursor:pointer;margin-bottom:0;">Cấu hình TURN riêng (tùy chọn — khi mạng di động chặn kết nối)</summary>
+        <div class="s-field" style="margin-top:8px;margin-bottom:4px;">
+          <label>JSON iceServer (từ nhà cung cấp TURN; để trống dùng mặc định)</label>
+          <textarea id="cfgCustomTurn" placeholder='[{"urls":"turn:host:443?transport=tcp","username":"...","credential":"..."}]'></textarea>
+        </div>
+        <div class="s-status" id="turnStatusText" style="color:#93c5fd;"></div>
+      </details>
+
       <button class="s-btn s-btn-blue" id="btnPreAuthMic" type="button">1. Cấp quyền Micro trước (tránh hiện popup lúc gọi)</button>
       <div class="s-status" id="micStatusText"></div>
 
@@ -3308,11 +3317,13 @@
     const CALL_LOGS_KEY = 'callLogs';
     const RECENTS_KEY = 'phone_sim_recents_v2';
     const DEVICE_CACHE_KEY = 'phone_sim_device_cache_v1';
+    const TURN_STORAGE_KEY = 'phone_sim_custom_turn_v1';
     const PEER_PREFIX = 'vnsim-rx-';
     const IDB_NAME = 'phone_sim_media_v1';
     const IDB_STORE = 'audio_blobs';
     const INVALID_AUDIO_KEY = 'invalid_carrier_audio';
     const VALID_THEMES = ['auto', 'ios', 'coloros', 'android'];
+    const SILENT_WAV_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
     const DEFAULT_CFG = {
       room: '8888',
@@ -5110,47 +5121,114 @@
     let isMuted = false;
     let isSpeaker = false;
 
-    const ICE_CONFIG = {
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' },
-        { urls: 'stun:global.stun.twilio.com:3478' }
-      ]
-    };
+    const DEFAULT_ICE_SERVERS = [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' },
+      { urls: 'stun:stun.cloudflare.com:3478' },
+      { urls: 'stun:global.stun.twilio.com:3478' },
+      {
+        urls: [
+          'turn:openrelay.metered.ca:80',
+          'turn:openrelay.metered.ca:443',
+          'turn:openrelay.metered.ca:80?transport=tcp',
+          'turn:openrelay.metered.ca:443?transport=tcp',
+          'turns:openrelay.metered.ca:443?transport=tcp'
+        ],
+        username: 'openrelayproject',
+        credential: 'openrelayproject'
+      }
+    ];
+
+    let peerInitPromise = null;
+    let lastMicError = '';
+    let removeAudioUnlockListeners = null;
+    let activeCallHasRealMic = false;
+
+    function buildIceConfig() {
+      let extra = [];
+      try {
+        const raw = localStorage.getItem(TURN_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) extra = parsed.filter(server => server && server.urls);
+          else if (parsed && parsed.urls) extra = [parsed];
+        }
+      } catch (error) {
+        console.warn('Saved TURN configuration could not be read:', error);
+      }
+      return { iceServers: [...extra, ...DEFAULT_ICE_SERVERS], iceCandidatePoolSize: 4 };
+    }
 
     function sanitizeRoom(room) {
       return (room || '8888').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || '8888';
     }
 
     function initPeerIfNeeded() {
-      return new Promise((resolve) => {
-        if (peer && !peer.destroyed && !peer.disconnected) {
-          return resolve(peer);
-        }
-        try {
-          if (peer && !peer.destroyed) peer.destroy();
-        } catch {}
+      if (peer && !peer.destroyed && peer.open && !peer.disconnected) return Promise.resolve(peer);
+      if (peerInitPromise) return peerInitPromise;
+
+      peerInitPromise = new Promise((resolve) => {
         if (typeof Peer === 'undefined') {
-          return resolve(null);
+          peerInitPromise = null;
+          resolve(null);
+          return;
         }
-        const p = new Peer(undefined, { config: ICE_CONFIG, debug: 0 });
+
+        if (peer && !peer.destroyed && peer.disconnected) {
+          let settled = false;
+          const finishReconnect = (value) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(reconnectTimer);
+            peerInitPromise = null;
+            resolve(value);
+          };
+          const reconnectTimer = setTimeout(() => finishReconnect(peer && peer.open ? peer : null), 3000);
+          peer.once('open', () => finishReconnect(peer));
+          try {
+            peer.reconnect();
+            return;
+          } catch {
+            clearTimeout(reconnectTimer);
+          }
+        }
+
+        try { if (peer && !peer.destroyed) peer.destroy(); } catch {}
+        const p = new Peer(undefined, { config: buildIceConfig(), debug: 1 });
         peer = p;
-        const fallbackTimer = setTimeout(() => resolve(p), 3500);
-        p.on('open', () => {
+        let settled = false;
+        const finish = (value) => {
+          if (settled) return;
+          settled = true;
           clearTimeout(fallbackTimer);
-          resolve(p);
-        });
-        p.on('error', () => {
-          clearTimeout(fallbackTimer);
-          resolve(p);
+          peerInitPromise = null;
+          resolve(value);
+        };
+        const fallbackTimer = setTimeout(() => finish(p.open ? p : null), 6000);
+        p.on('open', () => finish(p));
+        p.on('error', (error) => {
+          console.warn('[Caller Peer error]', error);
+          if (!p.open) finish(null);
         });
       });
+      return peerInitPromise;
     }
 
     async function acquireMicStream() {
-      if (localStream && localStream.getAudioTracks().some(t => t.readyState === 'live')) {
-        return localStream;
+      lastMicError = '';
+      if (localStream) {
+        const liveTracks = localStream.getAudioTracks().filter(track => track.readyState === 'live');
+        if (liveTracks.length) {
+          liveTracks.forEach(track => { track.enabled = true; });
+          return localStream;
+        }
+        try { localStream.getTracks().forEach(track => track.stop()); } catch {}
+        localStream = null;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        lastMicError = 'Trình duyệt không hỗ trợ Micro hoặc chưa mở bằng HTTPS.';
+        return null;
       }
       try {
         localStream = await navigator.mediaDevices.getUserMedia({
@@ -5162,8 +5240,17 @@
           video: false
         });
         return localStream;
-      } catch {
-        return null;
+      } catch (firstError) {
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          return localStream;
+        } catch (error) {
+          lastMicError = error && error.name
+            ? `${error.name}: ${error.message || ''}`
+            : String(firstError || error);
+          console.warn('[Caller Mic error]', lastMicError);
+          return null;
+        }
       }
     }
 
@@ -5182,6 +5269,9 @@
       if (callState !== 'calling') return;
       callState = 'connected';
       stopAllTones();
+      if (activeCallHasRealMic && audioCtx && audioCtx.state === 'running') {
+        audioCtx.suspend().catch(() => {});
+      }
       clearTimeout(noAnswerTimeout);
       clearTimeout(demoAnswerTimeout);
 
@@ -5250,8 +5340,17 @@
         dataConn = null;
       }, 150);
 
+      if (removeAudioUnlockListeners) {
+        removeAudioUnlockListeners();
+        removeAudioUnlockListeners = null;
+      }
+      activeCallHasRealMic = false;
       const audioEl = document.getElementById('remoteAudio');
-      audioEl.srcObject = null;
+      try {
+        audioEl.pause();
+        audioEl.removeAttribute('src');
+        audioEl.srcObject = null;
+      } catch {}
 
       document.getElementById('callStatusText').textContent = reasonText;
 
@@ -5439,11 +5538,17 @@
       const targetId = PEER_PREFIX + sanitizeRoom(cfg.room);
       const [stream, p] = await Promise.all([acquireMicStream(), initPeerIfNeeded()]);
 
-      if (callState !== 'calling' || !p) return;
+      if (callState !== 'calling') return;
+      if (!p || !p.open) {
+        endCallUI(detectIsColorOS() ? 'Không thể kết nối' : 'cuộc gọi thất bại', true, 'invalid');
+        return;
+      }
 
       if (stream) {
         stream.getAudioTracks().forEach(t => (t.enabled = true));
       }
+      const hasRealMic = Boolean(stream && stream.getAudioTracks().some(track => track.readyState === 'live'));
+      activeCallHasRealMic = hasRealMic;
 
       try {
         dataConn = p.connect(targetId, { reliable: true });
@@ -5455,7 +5560,9 @@
               raw: cleanNum,
               formatted: formatted,
               contactName: contactName,
-              ts: callStartTs
+              ts: callStartTs,
+              micAvailable: hasRealMic,
+              micError: lastMicError
             });
           }
         });
@@ -5472,44 +5579,106 @@
       } catch {}
 
       try {
-        const callStream = stream || createSilentStream();
+        const callStream = hasRealMic ? stream : createSilentStream();
         activeMediaCall = p.call(targetId, callStream, {
-          metadata: { callId, raw: cleanNum, formatted, contactName, ts: callStartTs }
+          metadata: { callId, raw: cleanNum, formatted, contactName, ts: callStartTs, micAvailable: hasRealMic, micError: lastMicError }
         });
         if (activeMediaCall) {
           activeMediaCall.on('stream', (remoteStream) => {
-            const audioEl = document.getElementById('remoteAudio');
-            audioEl.srcObject = remoteStream;
-            audioEl.muted = false;
-            audioEl.volume = isSpeaker ? 1.0 : 0.82;
-            audioEl.play().catch((error) => {
-              console.warn('Remote call audio could not start playback:', error);
-            });
+            attachRemoteAudio(remoteStream);
             onCallAnswered();
+          });
+          activeMediaCall.on('error', (error) => {
+            console.warn('[Caller MediaCall error]', error);
           });
           activeMediaCall.on('close', () => {
             if (callState === 'connected') {
               endCallUI(detectIsColorOS() ? 'Cuộc gọi kết thúc' : 'cuộc gọi kết thúc', false, 'ended');
             }
           });
+
+          const pc = activeMediaCall.peerConnection;
+          if (pc) {
+            let iceRestarted = false;
+            pc.addEventListener('iceconnectionstatechange', () => {
+              console.log('[Caller ICE]', pc.iceConnectionState);
+              if (pc.iceConnectionState === 'failed' && !iceRestarted && typeof pc.restartIce === 'function') {
+                iceRestarted = true;
+                try { pc.restartIce(); } catch {}
+              }
+            });
+          }
         }
-      } catch {}
+      } catch (error) {
+        console.warn('[Caller p.call error]', error);
+      }
     }
 
     function createSilentStream() {
       const ctx = ensureAudioCtx();
+      if (!ctx) return null;
       const dest = ctx.createMediaStreamDestination();
       return dest.stream;
     }
 
     function primeRemoteAudioOutput() {
       const audioEl = document.getElementById('remoteAudio');
+      if (!audioEl) return;
       try {
-        audioEl.muted = true;
-        audioEl.srcObject = createSilentStream();
-        const playback = audioEl.play();
-        if (playback && playback.catch) playback.catch(() => {});
+        audioEl.playsInline = true;
+        audioEl.autoplay = true;
+        audioEl.muted = false;
+        audioEl.volume = isSpeaker ? 1 : 0.85;
+        if (!audioEl.srcObject) {
+          audioEl.src = SILENT_WAV_URI;
+          const playback = audioEl.play();
+          if (playback && playback.catch) playback.catch(() => {});
+        }
       } catch {}
+    }
+
+    function attachRemoteAudio(remoteStream) {
+      const audioEl = document.getElementById('remoteAudio');
+      if (!audioEl || !remoteStream) return;
+
+      remoteStream.getAudioTracks().forEach(track => {
+        track.enabled = true;
+        track.onunmute = () => {
+          if (audioEl.paused) {
+            audioEl.muted = false;
+            audioEl.play().catch(() => {});
+          }
+        };
+      });
+
+      if (audioEl.srcObject !== remoteStream) {
+        audioEl.pause();
+        audioEl.removeAttribute('src');
+        audioEl.srcObject = remoteStream;
+      }
+      audioEl.muted = false;
+      audioEl.volume = isSpeaker ? 1 : 0.85;
+      const playback = audioEl.play();
+      if (playback && playback.catch) {
+        playback.catch(error => {
+          console.warn('Remote call audio blocked, waiting for next tap:', error);
+          if (removeAudioUnlockListeners) removeAudioUnlockListeners();
+          const unlock = () => {
+            if (removeAudioUnlockListeners) {
+              removeAudioUnlockListeners();
+              removeAudioUnlockListeners = null;
+            }
+            audioEl.muted = false;
+            audioEl.play().catch(() => {});
+          };
+          document.addEventListener('pointerdown', unlock, { passive: true });
+          document.addEventListener('touchstart', unlock, { passive: true });
+          removeAudioUnlockListeners = () => {
+            document.removeEventListener('pointerdown', unlock);
+            document.removeEventListener('touchstart', unlock);
+          };
+        });
+      }
     }
 
     document.getElementById('iosCallBtn').addEventListener('click', () => startOutgoingCall());
@@ -5543,9 +5712,11 @@
       const audioEl = document.getElementById('remoteAudio');
       audioEl.volume = vol;
       audioEl.muted = false;
-      audioEl.play().catch((error) => {
-        console.warn('Remote call audio could not start playback:', error);
-      });
+      if (audioEl.srcObject) {
+        audioEl.play().catch((error) => {
+          console.warn('Remote call audio could not start playback:', error);
+        });
+      }
       document.getElementById('invalidCustomAudio').volume = vol;
       syncCallButtonStates();
     }
@@ -5583,6 +5754,10 @@
       document.getElementById('cfgInvalidMode').value = cfg.invalidMode || 'sit_tone';
       document.getElementById('cfgDemo').checked = !!cfg.demoMode;
       document.getElementById('cfgContacts').value = cfg.contactsRaw || '';
+      document.getElementById('cfgCustomTurn').value = localStorage.getItem(TURN_STORAGE_KEY) || '';
+      document.getElementById('turnStatusText').textContent = localStorage.getItem(TURN_STORAGE_KEY)
+        ? 'Đang ưu tiên TURN riêng và dùng OpenRelay làm dự phòng.'
+        : 'Đang dùng STUN + OpenRelay TURN mặc định.';
       document.getElementById('micStatusText').textContent = '';
       syncFullscreenUI();
 
@@ -5646,6 +5821,25 @@
     });
 
     document.getElementById('btnSaveCfg').addEventListener('click', () => {
+      const rawTurn = (document.getElementById('cfgCustomTurn').value || '').trim();
+      const prevTurn = localStorage.getItem(TURN_STORAGE_KEY) || '';
+      if (rawTurn) {
+        try {
+          const parsed = JSON.parse(rawTurn);
+          const servers = Array.isArray(parsed) ? parsed : [parsed];
+          if (!servers.length || !servers.every(server => server && server.urls)) {
+            document.getElementById('turnStatusText').textContent = 'JSON TURN chưa đúng (mỗi mục cần có trường "urls").';
+            return;
+          }
+          localStorage.setItem(TURN_STORAGE_KEY, JSON.stringify(servers));
+        } catch {
+          document.getElementById('turnStatusText').textContent = 'JSON TURN sai cú pháp, hãy kiểm tra lại dấu ngoặc.';
+          return;
+        }
+      } else {
+        localStorage.removeItem(TURN_STORAGE_KEY);
+      }
+
       saveCfg({
         room: sanitizeRoom(document.getElementById('cfgRoom').value),
         theme: document.getElementById('cfgTheme').value,
@@ -5659,6 +5853,12 @@
         demoMode: document.getElementById('cfgDemo').checked,
         contactsRaw: document.getElementById('cfgContacts').value
       });
+      if ((localStorage.getItem(TURN_STORAGE_KEY) || '') !== prevTurn) {
+        try { if (peer && !peer.destroyed) peer.destroy(); } catch {}
+        peer = null;
+        peerInitPromise = null;
+        initPeerIfNeeded();
+      }
       document.getElementById('secretModal').classList.remove('open');
     });
 
@@ -5669,7 +5869,7 @@
       if (stream) {
         status.textContent = 'Đã cấp quyền Micro thành công! Lần gọi sau sẽ không hiện hỏi quyền nữa.';
       } else {
-        status.textContent = 'Chưa cấp được Micro (hãy chắc chắn đang mở qua HTTPS và cho phép Micro).';
+        status.textContent = 'Chưa cấp được Micro: ' + (lastMicError || 'hãy mở qua HTTPS và cho phép quyền Micro.');
       }
     });
 
