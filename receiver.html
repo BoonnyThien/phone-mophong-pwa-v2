@@ -163,6 +163,7 @@
       <!-- In-Call Actions -->
       <div class="actions hidden" id="activeActions">
         <button class="btn-gray" id="muteBtn" type="button">Tắt mic</button>
+        <button class="btn-gray hidden" id="enableAudioBtn" type="button">Bật âm thanh</button>
         <button class="btn-red" id="hangupBtn" type="button">Cúp máy</button>
       </div>
     </div>
@@ -276,6 +277,44 @@
         if (Ctx) audioCtx = new Ctx();
       }
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+
+    function primeRemoteAudioOutput() {
+      const audioEl = document.getElementById('remoteAudio');
+      ensureAudio();
+      if (!audioCtx) return;
+      try {
+        audioEl.muted = true;
+        audioEl.srcObject = audioCtx.createMediaStreamDestination().stream;
+        const playback = audioEl.play();
+        if (playback && playback.catch) playback.catch(() => {});
+      } catch {}
+    }
+
+    function attachRemoteAudio(stream) {
+      const audioEl = document.getElementById('remoteAudio');
+      audioEl.srcObject = stream;
+      audioEl.muted = false;
+      audioEl.play().then(() => {
+        document.getElementById('enableAudioBtn').classList.add('hidden');
+        setStatus('online', 'Đang đàm thoại 2 chiều.');
+      }).catch((error) => {
+        console.warn('Remote call audio could not start playback:', error);
+        document.getElementById('enableAudioBtn').classList.remove('hidden');
+        setStatus('', 'Đã kết nối nhưng chưa phát được tiếng. Bấm “Bật âm thanh”.');
+      });
+    }
+
+    function enableRemoteAudio() {
+      const audioEl = document.getElementById('remoteAudio');
+      audioEl.muted = false;
+      audioEl.play().then(() => {
+        document.getElementById('enableAudioBtn').classList.add('hidden');
+        setStatus('online', 'Đang đàm thoại 2 chiều.');
+      }).catch((error) => {
+        console.warn('Remote call audio could not start playback:', error);
+        setStatus('', 'Trình duyệt vẫn đang chặn âm thanh. Hãy kiểm tra âm lượng và quyền phát tiếng.');
+      });
     }
 
     function playRingBeep() {
@@ -403,6 +442,8 @@
       isMuted = false;
       document.getElementById('muteBtn').textContent = 'Tắt mic';
       document.getElementById('remoteAudio').srcObject = null;
+      document.getElementById('remoteAudio').muted = false;
+      document.getElementById('enableAudioBtn').classList.add('hidden');
       document.getElementById('callBox').className = 'call-box';
       document.getElementById('callStateLabel').textContent = 'Đang chờ cuộc gọi';
       document.getElementById('dialedNum').textContent = '—';
@@ -546,12 +587,14 @@
     }
 
     document.getElementById('startBtn').addEventListener('click', startReceiver);
+    document.getElementById('enableAudioBtn').addEventListener('click', enableRemoteAudio);
 
     document.getElementById('answerBtn').addEventListener('click', () => {
       if (!pendingCall) return;
       stopRingtone();
       activeCall = pendingCall;
       pendingCall = null;
+      primeRemoteAudioOutput();
 
       if (localStream) {
         localStream.getAudioTracks().forEach(t => (t.enabled = true));
@@ -563,9 +606,7 @@
       }
 
       activeCall.on('stream', (remoteStream) => {
-        const audioEl = document.getElementById('remoteAudio');
-        audioEl.srcObject = remoteStream;
-        audioEl.play().catch(() => {});
+        attachRemoteAudio(remoteStream);
       });
 
       document.getElementById('callBox').className = 'call-box active';

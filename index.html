@@ -5384,14 +5384,8 @@
       }
       acquireWakeLock();
 
-      // Synchronously unlock audio elements inside user gesture (critical for iOS Safari)
-      try {
-        const ra = document.getElementById('remoteAudio');
-        ra.muted = false;
-        ra.volume = 1.0;
-        const p1 = ra.play();
-        if (p1 && p1.catch) p1.catch(() => {});
-      } catch {}
+      // Start playback inside the call-button gesture so mobile browsers allow later remote audio.
+      primeRemoteAudioOutput();
 
       const contactsMap = parseContactsMap();
       const contactName = contactsMap.get(cleanNum) || '';
@@ -5486,8 +5480,11 @@
           activeMediaCall.on('stream', (remoteStream) => {
             const audioEl = document.getElementById('remoteAudio');
             audioEl.srcObject = remoteStream;
+            audioEl.muted = false;
             audioEl.volume = isSpeaker ? 1.0 : 0.82;
-            audioEl.play().catch(() => {});
+            audioEl.play().catch((error) => {
+              console.warn('Remote call audio could not start playback:', error);
+            });
             onCallAnswered();
           });
           activeMediaCall.on('close', () => {
@@ -5503,6 +5500,16 @@
       const ctx = ensureAudioCtx();
       const dest = ctx.createMediaStreamDestination();
       return dest.stream;
+    }
+
+    function primeRemoteAudioOutput() {
+      const audioEl = document.getElementById('remoteAudio');
+      try {
+        audioEl.muted = true;
+        audioEl.srcObject = createSilentStream();
+        const playback = audioEl.play();
+        if (playback && playback.catch) playback.catch(() => {});
+      } catch {}
     }
 
     document.getElementById('iosCallBtn').addEventListener('click', () => startOutgoingCall());
@@ -5533,7 +5540,12 @@
     function toggleSpeaker() {
       isSpeaker = !isSpeaker;
       const vol = isSpeaker ? 1.0 : 0.78;
-      document.getElementById('remoteAudio').volume = vol;
+      const audioEl = document.getElementById('remoteAudio');
+      audioEl.volume = vol;
+      audioEl.muted = false;
+      audioEl.play().catch((error) => {
+        console.warn('Remote call audio could not start playback:', error);
+      });
       document.getElementById('invalidCustomAudio').volume = vol;
       syncCallButtonStates();
     }
