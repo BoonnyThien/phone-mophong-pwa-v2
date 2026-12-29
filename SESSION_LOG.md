@@ -1,12 +1,13 @@
 # SESSION_LOG.md
 
 ## 2026-12-29T13:55:00+07:00 — Fix Two-Way Audio Conflicts vs Baseline (`f9da7f6`)
-- **Status:** `COMPLETED` (merged to `main` via follow-up merge commit; GitHub Pages updated to `phone-app-v2.10` + `legacy/` snapshots)
-- **Branch:** `fix/restore-baseline-two-way-audio`
+- **Status:** `COMPLETED` (merged to `main` via `9f3969c` and pushed to `origin/main` for GitHub Pages `phone-app-v2.10` + `legacy/` snapshots)
+- **Branch:** `main` (merged from `fix/restore-baseline-two-way-audio`)
 - **Rollback Commit:** `71cd735` (`main` after PR #3 merge; original working baseline is `f9da7f6`)
-- **Checkpoint Commits:** `faa492b` (audio conflict fix), `b38bbaa` (`legacy/` no-git snapshots + `AUDIO_TEST_AND_VERSIONS.md`)
+- **Checkpoint Commits:** `faa492b` (audio conflict fix), `b38bbaa` (`legacy/` no-git snapshots + `AUDIO_TEST_AND_VERSIONS.md`), `9f3969c` (merge commit)
 - **Rollback Commands:**
-  - Reset branch to pre-fix `main`: `git reset --hard 71cd735`
+  - Revert entire merge cleanly: `git revert -m 1 9f3969c`
+  - Hard reset to pre-fix `main`: `git reset --hard 71cd735`
   - Revert fix commit only: `git revert faa492b`
   - Revert legacy snapshots & guide only: `git revert b38bbaa`
 - **Modified/Created Files:** `index.html`, `receiver.html`, `sw.js`, `MANUAL_TEST_GUIDE.md`, `SESSION_LOG.md`
@@ -111,6 +112,8 @@
 | `faa492b` | `2026-12-29T13:55:00+07:00` | `fix/restore-baseline-two-way-audio` | `fix(audio): remove conflicting PR3 WebRTC changes and restore baseline call flow` | `MANUAL_TEST_GUIDE.md`, `SESSION_LOG.md`, `index.html`, `receiver.html`, `sw.js` | `git revert faa492b` |
 | `4216d04` | `2026-12-29T13:55:20+07:00` | `fix/restore-baseline-two-way-audio` | `docs: record checkpoint faa492b in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert 4216d04` |
 | `b38bbaa` | `2026-12-29T13:57:00+07:00` | `fix/restore-baseline-two-way-audio` | `docs(test): add no-git legacy snapshots (v1, v2.7) and audio test guide` | `AUDIO_TEST_AND_VERSIONS.md`, `README.md`, `legacy/index.html`, `legacy/v1/*`, `legacy/v2.7/*` | `git revert b38bbaa` |
+| `5439eea` | `2026-12-29T13:58:00+07:00` | `fix/restore-baseline-two-way-audio` | `docs: record 4216d04 and b38bbaa in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert 5439eea` |
+| `9f3969c` | `2026-12-29T13:58:00+07:00` | `main` | `merge: fix/restore-baseline-two-way-audio into main` | Merge commit (12 files) | `git revert -m 1 9f3969c` |
 
 ## 2026-12-22T13:23:30+07:00 — Merged `feat/coloros15-unified-call-flow` to `main`
 - **Status:** `COMPLETED` (Section 1 `callLogs` schema and 3-screen ColorOS 15 sync merged to `main` and pushed to `origin/main`; any remaining sections from the truncated prompt pending if sent by user)
