@@ -147,7 +147,7 @@
       </div>
       <details style="margin-top:12px;border-top:1px solid #21262d;padding-top:10px;">
         <summary class="sub" style="cursor:pointer;color:#79c0ff;font-weight:600;">Cấu hình TURN riêng (tùy chọn khi mạng chặn)</summary>
-        <p class="sub" style="margin-top:6px;font-size:12px;">Mặc định dùng STUN + OpenRelay TURN. Nếu mạng chặn, dán JSON iceServer từ nhà cung cấp TURN:</p>
+        <p class="sub" style="margin-top:6px;font-size:12px;">Mặc định dùng STUN (như bản gốc). Nếu mạng di động chặn P2P, dán JSON iceServer từ nhà cung cấp TURN:</p>
         <textarea id="turnInput" rows="3" placeholder='[{"urls":"turn:host:443?transport=tcp","username":"...","credential":"..."}]' style="width:100%;margin-top:6px;background:#0d1117;border:1px solid #30363d;border-radius:10px;color:#fff;padding:8px 10px;font-family:monospace;font-size:12px;outline:none;"></textarea>
         <div class="row" style="margin-top:8px;">
           <button class="btn-gray" id="saveTurnBtn" type="button" style="flex:1;padding:8px 12px;font-size:13px;">Lưu TURN</button>
@@ -198,24 +198,12 @@
     const RX_LOGS_KEY = 'phone_sim_rx_logs_v1';
     const TURN_STORAGE_KEY = 'phone_sim_custom_turn_v1';
     const MAX_RX_LOGS = 200;
-    const SILENT_WAV_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
     const DEFAULT_ICE_SERVERS = [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
       { urls: 'stun:stun2.l.google.com:19302' },
       { urls: 'stun:stun.cloudflare.com:3478' },
-      { urls: 'stun:global.stun.twilio.com:3478' },
-      {
-        urls: [
-          'turn:openrelay.metered.ca:80',
-          'turn:openrelay.metered.ca:443',
-          'turn:openrelay.metered.ca:80?transport=tcp',
-          'turn:openrelay.metered.ca:443?transport=tcp',
-          'turns:openrelay.metered.ca:443?transport=tcp'
-        ],
-        username: 'openrelayproject',
-        credential: 'openrelayproject'
-      }
+      { urls: 'stun:global.stun.twilio.com:3478' }
     ];
 
     function buildIceConfig() {
@@ -230,7 +218,7 @@
       } catch (error) {
         console.warn('Saved TURN configuration could not be read:', error);
       }
-      return { iceServers: [...extra, ...DEFAULT_ICE_SERVERS], iceCandidatePoolSize: 4 };
+      return { iceServers: [...extra, ...DEFAULT_ICE_SERVERS] };
     }
 
     const urlRoom = new URLSearchParams(location.search).get('room');
@@ -238,8 +226,8 @@
     const savedTurn = localStorage.getItem(TURN_STORAGE_KEY) || '';
     document.getElementById('turnInput').value = savedTurn;
     document.getElementById('turnStatus').textContent = savedTurn
-      ? 'Đang ưu tiên TURN riêng và dùng OpenRelay làm dự phòng.'
-      : 'Đang dùng STUN + OpenRelay TURN mặc định.';
+      ? 'Đang ưu tiên TURN riêng (kèm STUN mặc định).'
+      : 'Đang dùng STUN mặc định (đã gỡ OpenRelay bị ngưng hoạt động).';
 
     let peer = null;
     let localStream = null;
@@ -324,20 +312,12 @@
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     }
 
-    function primeRemoteAudioOutput() {
-      const audioEl = document.getElementById('remoteAudio');
-      if (!audioEl) return;
-      try {
-        audioEl.playsInline = true;
-        audioEl.autoplay = true;
-        audioEl.muted = false;
-        audioEl.volume = 1;
-        if (!audioEl.srcObject) {
-          audioEl.src = SILENT_WAV_URI;
-          const playback = audioEl.play();
-          if (playback && playback.catch) playback.catch(() => {});
-        }
-      } catch {}
+    function getLiveMicStreamIfReady() {
+      if (!localStream) return null;
+      const liveTracks = localStream.getAudioTracks().filter(track => track.readyState === 'live');
+      if (!liveTracks.length) return null;
+      liveTracks.forEach(track => { track.enabled = !isMuted; });
+      return localStream;
     }
 
     function attachRemoteAudio(stream) {
@@ -353,8 +333,7 @@
         };
       });
       if (audioEl.srcObject !== stream) {
-        audioEl.pause();
-        audioEl.removeAttribute('src');
+        if (audioEl.hasAttribute('src')) audioEl.removeAttribute('src');
         audioEl.srcObject = stream;
       }
       audioEl.muted = false;
@@ -425,6 +404,8 @@
           setDiag('Mạng chập chờn (ICE disconnected), đang chờ khôi phục...', '#f2cc60');
         } else if (state === 'checking' || state === 'new') {
           setDiag('Đang đàm phán đường truyền âm thanh (ICE checking)...', '#79c0ff');
+        } else if (state === 'connected' || state === 'completed') {
+          setDiag('Đường truyền ICE đã kết nối — đang đo lưu lượng âm thanh...', '#3fb950');
         }
       };
       pc.addEventListener('iceconnectionstatechange', updateIceLabel);
@@ -597,11 +578,10 @@
       const audioEl = document.getElementById('remoteAudio');
       try {
         audioEl.pause();
-        audioEl.removeAttribute('src');
+        if (audioEl.hasAttribute('src')) audioEl.removeAttribute('src');
         audioEl.srcObject = null;
         audioEl.muted = false;
       } catch {}
-      document.getElementById('remoteAudio').muted = false;
       document.getElementById('enableAudioBtn').classList.add('hidden');
       document.getElementById('callBox').className = 'call-box';
       document.getElementById('callStateLabel').textContent = 'Đang chờ cuộc gọi';
@@ -761,33 +741,10 @@
     document.getElementById('startBtn').addEventListener('click', startReceiver);
     document.getElementById('enableAudioBtn').addEventListener('click', enableRemoteAudio);
 
-    async function answerIncomingCall(call) {
-      if (!call) return;
-      stopRingtone();
-      activeCall = call;
-      if (pendingCall === call) pendingCall = null;
-      autoAnswerPendingCall = false;
-      primeRemoteAudioOutput();
-
-      activeCall.on('stream', (remoteStream) => {
-        attachRemoteAudio(remoteStream);
-      });
-      activeCall.on('error', (error) => {
-        console.warn('[Receiver MediaCall error]', error);
-        setDiag('Lỗi đường truyền cuộc gọi: ' + (error && error.message ? error.message : error), '#f85149');
-      });
-
-      try {
-        const liveStream = await ensureLiveMicStream();
-        activeCall.answer(liveStream);
-      } catch (error) {
-        console.error('Mic error on answer:', error);
-        setDiag('⚠ Không mở được Micro Bên Nghe: ' + (error && error.message ? error.message : error), '#f85149');
-        activeCall.answer();
-      }
-
-      if (activeCall.remoteStream) attachRemoteAudio(activeCall.remoteStream);
-      startCallDiagnostics(activeCall);
+    function finalizeAnsweredCallUI(call) {
+      if (activeCall !== call) return;
+      if (call.remoteStream) attachRemoteAudio(call.remoteStream);
+      startCallDiagnostics(call);
       if (currentDataConn && currentDataConn.open) currentDataConn.send({ type: 'ANSWERED' });
 
       document.getElementById('callBox').className = 'call-box active';
@@ -804,14 +761,50 @@
       }, 500);
     }
 
-    document.getElementById('answerBtn').addEventListener('click', async () => {
-      primeRemoteAudioOutput();
+    function answerIncomingCall(call) {
+      if (!call) return;
+      stopRingtone();
+      activeCall = call;
+      if (pendingCall === call) pendingCall = null;
+      autoAnswerPendingCall = false;
+
+      call.on('stream', (remoteStream) => {
+        attachRemoteAudio(remoteStream);
+      });
+      call.on('error', (error) => {
+        console.warn('[Receiver MediaCall error]', error);
+        setDiag('Lỗi đường truyền cuộc gọi: ' + (error && error.message ? error.message : error), '#f85149');
+      });
+
+      // Synchronous answer inside click gesture when mic is already live (matches baseline f9da7f6)
+      const readyStream = getLiveMicStreamIfReady();
+      if (readyStream) {
+        call.answer(readyStream);
+        finalizeAnsweredCallUI(call);
+        return;
+      }
+
+      setDiag('Đang mở lại Micro...', '#79c0ff');
+      ensureLiveMicStream().then((liveStream) => {
+        if (activeCall !== call) return;
+        call.answer(liveStream);
+        finalizeAnsweredCallUI(call);
+      }).catch((error) => {
+        if (activeCall !== call) return;
+        console.error('Mic error on answer:', error);
+        setDiag('⚠ Không mở được Micro Bên Nghe: ' + (error && error.message ? error.message : error), '#f85149');
+        call.answer();
+        finalizeAnsweredCallUI(call);
+      });
+    }
+
+    document.getElementById('answerBtn').addEventListener('click', () => {
       if (!pendingCall) {
         autoAnswerPendingCall = true;
         setDiag('Đang đợi luồng âm thanh từ Bên Gọi...', '#79c0ff');
         return;
       }
-      await answerIncomingCall(pendingCall);
+      answerIncomingCall(pendingCall);
     });
 
     document.getElementById('rejectBtn').addEventListener('click', () => {
@@ -850,7 +843,7 @@
       const status = document.getElementById('turnStatus');
       if (!raw) {
         localStorage.removeItem(TURN_STORAGE_KEY);
-        status.textContent = 'Đã xóa TURN riêng; STUN + OpenRelay sẽ dùng khi bấm Bắt đầu trực lại.';
+        status.textContent = 'Đã xóa TURN riêng; STUN mặc định sẽ dùng khi bấm Bắt đầu trực lại.';
         return;
       }
       try {
@@ -870,7 +863,7 @@
     document.getElementById('clearTurnBtn').addEventListener('click', () => {
       localStorage.removeItem(TURN_STORAGE_KEY);
       document.getElementById('turnInput').value = '';
-      document.getElementById('turnStatus').textContent = 'Đã xóa TURN riêng, dùng STUN + OpenRelay mặc định.';
+      document.getElementById('turnStatus').textContent = 'Đã xóa TURN riêng, dùng STUN mặc định.';
     });
 
     document.getElementById('clearLogsBtn').addEventListener('click', () => {

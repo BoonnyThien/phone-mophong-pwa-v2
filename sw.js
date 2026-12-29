@@ -1,4 +1,4 @@
-const CACHE_NAME = 'phone-app-v2.9';
+const CACHE_NAME = 'phone-app-v2.10';
 const ASSETS = [
   './',
   './index.html',
