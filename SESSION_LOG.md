@@ -1,5 +1,38 @@
 # SESSION_LOG.md
 
+## 2026-12-29T13:55:00+07:00 — Fix Two-Way Audio Conflicts vs Baseline (`f9da7f6`)
+- **Status:** `COMPLETED` (merged to `main` via follow-up merge commit; GitHub Pages updated to `phone-app-v2.10` + `legacy/` snapshots)
+- **Branch:** `fix/restore-baseline-two-way-audio`
+- **Rollback Commit:** `71cd735` (`main` after PR #3 merge; original working baseline is `f9da7f6`)
+- **Checkpoint Commits:** `faa492b` (audio conflict fix), `b38bbaa` (`legacy/` no-git snapshots + `AUDIO_TEST_AND_VERSIONS.md`)
+- **Rollback Commands:**
+  - Reset branch to pre-fix `main`: `git reset --hard 71cd735`
+  - Revert fix commit only: `git revert faa492b`
+  - Revert legacy snapshots & guide only: `git revert b38bbaa`
+- **Modified/Created Files:** `index.html`, `receiver.html`, `sw.js`, `MANUAL_TEST_GUIDE.md`, `SESSION_LOG.md`
+- **Changes:**
+  - `index.html`:
+    - Removed the 5 discontinued/blackholed `openrelay.metered.ca` TURN URLs (`openrelayproject`) and `iceCandidatePoolSize: 4` from `buildIceConfig()` while preserving Google/Cloudflare/Twilio STUN servers and optional custom TURN JSON config.
+    - Removed `SILENT_WAV_URI` and `primeRemoteAudioOutput()`, restoring baseline `f9da7f6` direct `remoteAudio` gesture unlock in `startOutgoingCall()`; removed `audioEl.pause()` before attaching `srcObject` in `attachRemoteAudio()` (removing stale `src` attribute only if present).
+    - Fixed `initPeerIfNeeded()` reconnect path to clean up both `open`/`error` listeners and fall through to a fresh `Peer` on reconnect error/timeout instead of resolving `null`.
+    - Removed `audioCtx.suspend()` from `onCallAnswered()`, removed no-op `pc.restartIce()` (unsupported without SDP renegotiation in PeerJS 1.5.4), guarded `!callStream` before `p.call()`, and logged signaling open failures as `status: 'not_connected'` instead of `'invalid'`.
+    - Updated `turnStatusText` to remove misleading OpenRelay fallback wording.
+  - `receiver.html`:
+    - Removed the 5 discontinued/blackholed `openrelay.metered.ca` TURN URLs and `iceCandidatePoolSize: 4` while preserving STUN servers and optional custom TURN JSON config.
+    - Removed `SILENT_WAV_URI` and `primeRemoteAudioOutput()`; removed `audioEl.pause()` before assigning `srcObject` in `attachRemoteAudio()`.
+    - Added `getLiveMicStreamIfReady()` so `answerIncomingCall()` calls `call.answer(localStream)` **synchronously** inside the `answerBtn` click gesture when the mic is already live (matching baseline `f9da7f6`), only falling back to async `ensureLiveMicStream()` when the mic track died/stopped (with `activeCall !== call` stale-call guard).
+    - Kept `#enableAudioBtn` (`Bật âm thanh`), `track.onunmute` retry, `#rtcDiag` (now also updating immediately on `connected`/`completed`), and `autoAnswerPendingCall`; cleaned duplicate `muted = false` in `resetCallUI()` and updated 4 OpenRelay UI strings.
+  - `sw.js`: Bumped `CACHE_NAME` from `phone-app-v2.9` to `phone-app-v2.10`.
+  - `MANUAL_TEST_GUIDE.md`: Updated SW version references from `phone-app-v2.9` to `phone-app-v2.10`.
+- **Verification Results:**
+  - `manifest.json` JSON parse & `sw.js` syntax (`phone-app-v2.10`, 7/7 assets): OK
+  - `index.html`: syntax OK, 120 IDs, 114 `getElementById` refs OK
+  - `receiver.html`: syntax OK, 26 IDs, 26 `getElementById` refs OK
+  - Stale symbol grep (`openrelay`, `SILENT_WAV_URI`, `primeRemoteAudioOutput`, `iceCandidatePoolSize`, `restartIce`, `activeCallHasRealMic`): only intentional UI notes mentioning OpenRelay removal remain
+  - `index.html` VM behavioral tests: ALL PASSED (STUN-only default, custom TURN priority, reconnect error & timeout fallthrough to fresh `Peer`, `attachRemoteAudio` without `pause()`, no `SILENT_WAV_URI`, no `audioCtx.suspend()` on answer, `p.call` invoked, peer failure logs `not_connected`)
+  - `receiver.html` VM behavioral tests: ALL PASSED (STUN-only default, synchronous `call.answer(localStream)` inside click gesture, handlers registered before `answer()`, `enableAudioBtn` show/hide on play reject/retry, dead-track async recovery, hangup mid-recovery stale-call guard, `autoAnswerPendingCall`)
+- **Note:** Untracked `1` and `Templet/` were left untouched and unstaged.
+
 ## 2026-12-20T13:48:14+07:00 — Initial Setup
 - **Status:** `IN_PROGRESS`
 - **Branch:** `feat/accurate-call-logs`
@@ -71,6 +104,13 @@
 | `1d96e25` | `2026-12-22T13:22:00+07:00` | `feat/coloros15-unified-call-flow` | `feat(coloros): unify 3-screen call flow with shared callLogs schema` | `index.html`, `sw.js`, `SESSION_LOG.md` | `git revert 1d96e25` |
 | `0e42ef8` | `2026-12-22T13:23:00+07:00` | `feat/coloros15-unified-call-flow` | `docs: record checkpoint 1d96e25 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert 0e42ef8` |
 | `ee779d7` | `2026-12-22T13:23:00+07:00` | `main` | `merge: feat/coloros15-unified-call-flow into main` | Merge commit (`index.html`, `sw.js`, `SESSION_LOG.md`) | `git revert -m 1 ee779d7` |
+| `154907f` | `2026-12-22T13:23:30+07:00` | `main` | `docs: record 0e42ef8 and merge ee779d7 in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert 154907f` |
+| `fc29531` | `2026-12-29T03:03:54+00:00` | `origin/didactic-doodle` | `fix(audio): unlock two-way call playback` | `MANUAL_TEST_GUIDE.md`, `index.html`, `receiver.html`, `sw.js` | `git revert fc29531` |
+| `2f833e7` | `2026-12-29T03:54:39+00:00` | `origin/didactic-doodle` | `fix(audio): improve two-way WebRTC reliability` | `MANUAL_TEST_GUIDE.md`, `README.md`, `index.html`, `receiver.html`, `sw.js` | `git revert 2f833e7` |
+| `71cd735` | `2026-12-29T11:04:23+07:00` | `main` | `Merge pull request #3 from BoonnyThien/didactic-doodle` | Merge commit | `git revert -m 1 71cd735` |
+| `faa492b` | `2026-12-29T13:55:00+07:00` | `fix/restore-baseline-two-way-audio` | `fix(audio): remove conflicting PR3 WebRTC changes and restore baseline call flow` | `MANUAL_TEST_GUIDE.md`, `SESSION_LOG.md`, `index.html`, `receiver.html`, `sw.js` | `git revert faa492b` |
+| `4216d04` | `2026-12-29T13:55:20+07:00` | `fix/restore-baseline-two-way-audio` | `docs: record checkpoint faa492b in SESSION_LOG.md` | `SESSION_LOG.md` | `git revert 4216d04` |
+| `b38bbaa` | `2026-12-29T13:57:00+07:00` | `fix/restore-baseline-two-way-audio` | `docs(test): add no-git legacy snapshots (v1, v2.7) and audio test guide` | `AUDIO_TEST_AND_VERSIONS.md`, `README.md`, `legacy/index.html`, `legacy/v1/*`, `legacy/v2.7/*` | `git revert b38bbaa` |
 
 ## 2026-12-22T13:23:30+07:00 — Merged `feat/coloros15-unified-call-flow` to `main`
 - **Status:** `COMPLETED` (Section 1 `callLogs` schema and 3-screen ColorOS 15 sync merged to `main` and pushed to `origin/main`; any remaining sections from the truncated prompt pending if sent by user)
