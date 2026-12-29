@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chọn phiên bản test (không cần Git)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      min-height: 100vh;
+      padding: 24px 16px 40px;
+      display: flex;
+      justify-content: center;
+    }
+    .wrap { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px; }
+    h1 { font-size: 20px; margin-bottom: 4px; }
+    .sub { font-size: 13px; color: #8b949e; line-height: 1.5; }
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card.latest { border-color: #238636; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      background: #21262d;
+      color: #79c0ff;
+    }
+    .card.latest .badge { background: #13251a; color: #3fb950; }
+    .title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .links { display: flex; gap: 8px; margin-top: 12px; }
+    .links a {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      background: #1f6feb;
+    }
+    .links a.rx { background: #238636; }
+    .note {
+      background: #1c1917;
+      border: 1px solid #57534e;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #d6d3d1;
+      line-height: 1.5;
+    }
+    code { background: #21262d; padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div>
+      <h1>Chọn phiên bản test âm thanh 2 chiều</h1>
+      <p class="sub">Mở trực tiếp trên điện thoại hoặc máy tính để so sánh các bản mà không cần dùng Git. Mỗi bản chỉ khác nhau ở file HTML tĩnh; không ghi đè Service Worker của bản mới nhất.</p>
+    </div>
+
+    <div class="card latest">
+      <span class="badge">Mới nhất · phone-app-v2.10</span>
+      <div class="title">v2.10 — Đã gỡ xung đột PR #3</div>
+      <p class="sub">Đã bỏ OpenRelay bị ngưng hoạt động, bỏ <code>SILENT_WAV_URI</code> &amp; <code>pause()</code>, khôi phục <code>call.answer()</code> đồng bộ như v1, giữ lại nút <strong>Bật âm thanh</strong>, chẩn đoán <code>#rtcDiag</code> và ô TURN riêng.</p>
+      <div class="links">
+        <a href="../">Mở Bên Gọi</a>
+        <a class="rx" href="../receiver.html">Mở Bên Nghe</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="badge">Snapshot nguyên bản · commit 154907f</span>
+      <div class="title">v2.7 — Trước PR #3 (UI ColorOS 15 + WebRTC gốc)</div>
+      <p class="sub">Dùng để kiểm tra xem lỗi phát sinh trước hay sau PR #3.</p>
+      <div class="links">
+        <a href="./v2.7/">Mở Bên Gọi</a>
+        <a class="rx" href="./v2.7/receiver.html">Mở Bên Nghe</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="badge">Snapshot nguyên bản · commit f9da7f6</span>
+      <div class="title">v1 — Bản gốc đầu tiên</div>
+      <p class="sub">Chuẩn đối chiếu ban đầu (WebRTC + STUN tối giản, không có <code>#rtcDiag</code> hay TURN riêng).</p>
+      <div class="links">
+        <a href="./v1/">Mở Bên Gọi</a>
+        <a class="rx" href="./v1/receiver.html">Mở Bên Nghe</a>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>Lưu ý nhanh khi test chéo phiên bản:</strong>
+      <ul style="margin:6px 0 0 18px;">
+        <li>Chỉ mở <strong>1 tab Bên Nghe</strong> cho cùng Mã phòng (vd <code>8888</code>), tránh báo <code>unavailable-id</code>.</li>
+        <li>Nên test bằng <strong>tab ẩn danh</strong> khi đổi phiên bản để trình duyệt không giữ cache cũ.</li>
+        <li><code>localStorage</code> dùng chung theo tên miền nên Mã phòng &amp; Danh bạ giữ nguyên giữa các bản.</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>

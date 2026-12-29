@@ -4,6 +4,8 @@
 
 - Ứng dụng: https://boonnythien.github.io/phone-mophong-pwa-v2/
 - Trang Bên Nghe: https://boonnythien.github.io/phone-mophong-pwa-v2/receiver.html
+- Chọn phiên bản test (so sánh bản cũ **không cần Git**): https://boonnythien.github.io/phone-mophong-pwa-v2/legacy/
+- Hướng dẫn test lỗi âm thanh 2 chiều & ma trận A/B test: [AUDIO_TEST_AND_VERSIONS.md](./AUDIO_TEST_AND_VERSIONS.md)
 
 ## Hướng dẫn sử dụng
 

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bên Nghe — Tổng đài nhận cuộc gọi</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 16px 32px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    h1 { font-size: 18px; margin-bottom: 4px; }
+    .sub { font-size: 13px; color: #8b949e; line-height: 1.4; }
+    .row { display: flex; gap: 8px; margin-top: 12px; }
+    input {
+      flex: 1;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      color: #fff;
+      padding: 11px 12px;
+      font-size: 15px;
+      outline: none;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-green { background: #238636; color: #fff; }
+    .btn-green:active { filter: brightness(0.9); }
+    .btn-red { background: #da3633; color: #fff; }
+    .btn-gray { background: #21262d; color: #e6edf3; border: 1px solid #30363d; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #21262d;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #8b949e; }
+    .dot.online { background: #3fb950; box-shadow: 0 0 8px #3fb950; }
+    .dot.ringing { background: #f59e0b; animation: pulse 0.8s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+    .call-box {
+      text-align: center;
+      padding: 24px 16px;
+      border-radius: 16px;
+      background: #161b22;
+      border: 1px solid #30363d;
+    }
+    .call-box.ringing {
+      border-color: #3fb950;
+      background: linear-gradient(180deg, #13251a 0%, #161b22 100%);
+    }
+    .call-box.active {
+      border-color: #1f6feb;
+      background: linear-gradient(180deg, #122036 0%, #161b22 100%);
+    }
+    .call-label { font-size: 13px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.8px; }
+    .dialed-num {
+      font-size: 32px;
+      font-weight: 700;
+      margin: 10px 0 4px;
+      color: #ffffff;
+      word-break: break-all;
+    }
+    .dialed-name { font-size: 15px; color: #79c0ff; min-height: 20px; }
+    .timer { font-size: 20px; font-weight: 600; color: #3fb950; margin-top: 8px; min-height: 26px; }
+    .dtmf-log { font-size: 13px; color: #f2cc60; margin-top: 6px; min-height: 18px; }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 18px;
+    }
+    .actions button { flex: 1; padding: 14px; font-size: 16px; border-radius: 12px; }
+    .hidden { display: none !important; }
+
+    .log-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; color: #c9d1d9; }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid #21262d;
+      font-size: 14px;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-meta { color: #8b949e; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Bên Nghe (Đầu dây trực duy nhất)</h1>
+      <p class="sub">Bất kỳ số nào được bấm trên máy Bên Gọi đều sẽ đổ chuông về đây kèm đúng dãy số bên kia vừa bấm.</p>
+      <div class="row">
+        <input type="text" id="roomInput" value="8888" placeholder="Mã phòng (vd: 8888)" />
+        <button class="btn-green" id="startBtn" type="button">Bắt đầu trực</button>
+      </div>
+      <div class="status-pill">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Chưa kết nối — bấm "Bắt đầu trực" để bật chuông & Micro</span>
+      </div>
+    </div>
+
+    <div class="call-box" id="callBox">
+      <div class="call-label" id="callStateLabel">Đang chờ cuộc gọi</div>
+      <div class="dialed-num" id="dialedNum">—</div>
+      <div class="dialed-name" id="dialedName"></div>
+      <div class="timer" id="callTimer"></div>
+      <div class="dtmf-log" id="dtmfLog"></div>
+
+      <!-- Incoming Actions -->
+      <div class="actions hidden" id="incomingActions">
+        <button class="btn-red" id="rejectBtn" type="button">Từ chối</button>
+        <button class="btn-green" id="answerBtn" type="button">Nghe máy</button>
+      </div>
+
+      <!-- In-Call Actions -->
+      <div class="actions hidden" id="activeActions">
+        <button class="btn-gray" id="muteBtn" type="button">Tắt mic</button>
+        <button class="btn-red" id="hangupBtn" type="button">Cúp máy</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="log-title">Lịch sử số bên kia đã bấm</div>
+      <div id="callLog"><span class="log-meta">Chưa có cuộc gọi nào</span></div>
+    </div>
+  </div>
+
+  <audio id="remoteAudio" autoplay playsinline></audio>
+
+  <script>
+    const PEER_PREFIX = 'vnsim-rx-';
+    const ICE_CONFIG = {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:global.stun.twilio.com:3478' }
+      ]
+    };
+
+    const urlRoom = new URLSearchParams(location.search).get('room');
+    if (urlRoom) document.getElementById('roomInput').value = urlRoom;
+
+    let peer = null;
+    let localStream = null;
+    let pendingCall = null;
+    let activeCall = null;
+    let currentDataConn = null;
+    let ringtoneInterval = null;
+    let audioCtx = null;
+    let timerInterval = null;
+    let callSecs = 0;
+    let isMuted = false;
+    let wakeLock = null;
+    const logs = [];
+
+    function sanitizeRoom(r) {
+      return (r || '8888').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || '8888';
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+
+    function playRingBeep() {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      [660, 880].forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+        gain.gain.linearRampToValueAtTime(0.18, now + idx * 0.16 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.32);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + idx * 0.16);
+        osc.stop(now + idx * 0.16 + 0.35);
+      });
+      if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+    }
+
+    function startRingtone() {
+      if (ringtoneInterval) return;
+      playRingBeep();
+      ringtoneInterval = setInterval(playRingBeep, 1800);
+    }
+
+    function stopRingtone() {
+      if (ringtoneInterval) {
+        clearInterval(ringtoneInterval);
+        ringtoneInterval = null;
+      }
+      if (navigator.vibrate) navigator.vibrate(0);
+    }
+
+    function setStatus(state, text) {
+      const dot = document.getElementById('statusDot');
+      dot.className = 'dot ' + (state || '');
+      document.getElementById('statusText').textContent = text;
+    }
+
+    function addLog(number, status) {
+      const now = new Date();
+      const t = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+      logs.unshift({ number, status, time: t });
+      document.getElementById('callLog').innerHTML = logs.slice(0, 20).map(l => `
+        <div class="log-item">
+          <div><b>${l.number}</b> <span class="log-meta">(${l.status})</span></div>
+          <div class="log-meta">${l.time}</div>
+        </div>
+      `).join('');
+    }
+
+    function resetCallUI() {
+      stopRingtone();
+      clearInterval(timerInterval);
+      pendingCall = null;
+      activeCall = null;
+      isMuted = false;
+      document.getElementById('muteBtn').textContent = 'Tắt mic';
+      document.getElementById('remoteAudio').srcObject = null;
+      document.getElementById('callBox').className = 'call-box';
+      document.getElementById('callStateLabel').textContent = 'Đang chờ cuộc gọi';
+      document.getElementById('dialedNum').textContent = '—';
+      document.getElementById('dialedName').textContent = '';
+      document.getElementById('callTimer').textContent = '';
+      document.getElementById('dtmfLog').textContent = '';
+      document.getElementById('incomingActions').classList.add('hidden');
+      document.getElementById('activeActions').classList.add('hidden');
+      setStatus('online', `Đang trực đầu dây phòng: ${sanitizeRoom(document.getElementById('roomInput').value)}`);
+    }
+
+    function showIncoming(meta) {
+      const num = (meta && (meta.formatted || meta.raw)) || 'Không rõ số';
+      const name = (meta && meta.contactName) || '';
+      document.getElementById('callBox').className = 'call-box ringing';
+      document.getElementById('callStateLabel').textContent = 'CUỘC GỌI ĐẾN — KHÁCH ĐANG BẤM SỐ:';
+      document.getElementById('dialedNum').textContent = num;
+      document.getElementById('dialedName').textContent = name;
+      document.getElementById('callTimer').textContent = '';
+      document.getElementById('dtmfLog').textContent = '';
+      document.getElementById('incomingActions').classList.remove('hidden');
+      document.getElementById('activeActions').classList.add('hidden');
+      setStatus('ringing', `Đang đổ chuông (${num})...`);
+      startRingtone();
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch {}
+    }
+
+    async function startReceiver() {
+      ensureAudio();
+      requestWakeLock();
+
+      const room = sanitizeRoom(document.getElementById('roomInput').value);
+      const myPeerId = PEER_PREFIX + room;
+
+      setStatus('', 'Đang xin quyền Micro & kết nối...');
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          video: false
+        });
+      } catch {
+        setStatus('', 'Lỗi: Không truy cập được Micro (cần mở qua HTTPS).');
+        return;
+      }
+
+      if (peer) {
+        try { peer.destroy(); } catch {}
+      }
+
+      peer = new Peer(myPeerId, { config: ICE_CONFIG, debug: 0 });
+
+      peer.on('open', () => {
+        setStatus('online', `Đang trực đầu dây phòng: ${room}`);
+        document.getElementById('startBtn').textContent = 'Đang trực';
+      });
+
+      peer.on('error', (err) => {
+        if (err && err.type === 'unavailable-id') {
+          setStatus('', `Mã phòng "${room}" đang có máy khác trực! Hãy đổi mã phòng khác hoặc tắt tab cũ.`);
+        } else {
+          setStatus('', 'Mất kết nối tạm thời, bấm "Bắt đầu trực" để kết nối lại.');
+        }
+      });
+
+      peer.on('disconnected', () => {
+        setStatus('', 'Đang kết nối lại...');
+        setTimeout(() => { try { peer.reconnect(); } catch {} }, 1500);
+      });
+
+      peer.on('connection', (conn) => {
+        currentDataConn = conn;
+        conn.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'INCOMING') {
+            if (!activeCall) showIncoming(msg);
+          } else if (msg.type === 'CANCEL') {
+            const num = document.getElementById('dialedNum').textContent;
+            if (num && num !== '—') addLog(num, 'Cuộc gọi nhỡ');
+            resetCallUI();
+          } else if (msg.type === 'HANGUP') {
+            const num = document.getElementById('dialedNum').textContent;
+            if (num && num !== '—') addLog(num, 'Đã kết thúc');
+            try { if (activeCall) activeCall.close(); } catch {}
+            resetCallUI();
+          } else if (msg.type === 'INVALID_DIAL') {
+            const badNum = msg.formatted || msg.raw || 'Không rõ';
+            addLog(badNum, 'Bấm sai số — tự báo lỗi');
+          } else if (msg.type === 'DTMF') {
+            const el = document.getElementById('dtmfLog');
+            el.textContent = 'Phím khách vừa bấm: ' + (el.textContent.replace('Phím khách vừa bấm: ', '') + msg.key);
+          }
+        });
+      });
+
+      peer.on('call', (call) => {
+        pendingCall = call;
+        showIncoming(call.metadata);
+        call.on('close', () => {
+          if (activeCall === call || pendingCall === call) {
+            resetCallUI();
+          }
+        });
+      });
+    }
+
+    document.getElementById('startBtn').addEventListener('click', startReceiver);
+
+    document.getElementById('answerBtn').addEventListener('click', () => {
+      if (!pendingCall) return;
+      stopRingtone();
+      activeCall = pendingCall;
+      pendingCall = null;
+
+      if (localStream) {
+        localStream.getAudioTracks().forEach(t => (t.enabled = true));
+      }
+      activeCall.answer(localStream);
+
+      if (currentDataConn && currentDataConn.open) {
+        currentDataConn.send({ type: 'ANSWERED' });
+      }
+
+      activeCall.on('stream', (remoteStream) => {
+        const audioEl = document.getElementById('remoteAudio');
+        audioEl.srcObject = remoteStream;
+        audioEl.play().catch(() => {});
+      });
+
+      document.getElementById('callBox').className = 'call-box active';
+      document.getElementById('callStateLabel').textContent = 'ĐANG ĐÀM THOẠI 2 CHIỀU';
+      document.getElementById('incomingActions').classList.add('hidden');
+      document.getElementById('activeActions').classList.remove('hidden');
+
+      callSecs = 0;
+      document.getElementById('callTimer').textContent = '00:00';
+      timerInterval = setInterval(() => {
+        callSecs++;
+        const m = String(Math.floor(callSecs / 60)).padStart(2, '0');
+        const s = String(callSecs % 60).padStart(2, '0');
+        document.getElementById('callTimer').textContent = `${m}:${s}`;
+      }, 1000);
+    });
+
+    document.getElementById('rejectBtn').addEventListener('click', () => {
+      const num = document.getElementById('dialedNum').textContent;
+      if (num && num !== '—') addLog(num, 'Đã từ chối');
+      if (currentDataConn && currentDataConn.open) {
+        currentDataConn.send({ type: 'REJECTED' });
+      }
+      try { if (pendingCall) pendingCall.close(); } catch {}
+      resetCallUI();
+    });
+
+    document.getElementById('hangupBtn').addEventListener('click', () => {
+      const num = document.getElementById('dialedNum').textContent;
+      if (num && num !== '—') addLog(num, 'Đã nghe');
+      if (currentDataConn && currentDataConn.open) {
+        currentDataConn.send({ type: 'HANGUP' });
+      }
+      try { if (activeCall) activeCall.close(); } catch {}
+      resetCallUI();
+    });
+
+    document.getElementById('muteBtn').addEventListener('click', () => {
+      isMuted = !isMuted;
+      if (localStream) {
+        localStream.getAudioTracks().forEach(t => (t.enabled = !isMuted));
+      }
+      document.getElementById('muteBtn').textContent = isMuted ? 'Bật lại mic' : 'Tắt mic';
+    });
+  </script>
+</body>
+</html>
